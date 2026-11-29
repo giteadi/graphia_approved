@@ -480,6 +480,91 @@ if (calculateProbability(severeThreeDomains, true, 8, 'Grade 6') !== 'MODERATE')
 }
 console.log('SCREENING INDICATOR CALIBRATION TESTS PASSED: LOW / MILD / MODERATE / SEVERE verified');
 
+// REGRESSION FIXTURE A: Aprameya (Strong written expression, slow-normal pacing -> LOW or MILD, never MODERATE/SEVERE)
+const aprameyaEvidence: EvidenceData = {
+  transcription: aprameyaSampleBody,
+  wordCount: baseCount,
+  confirmedCancellations: [],
+  uncertainCancellations: [],
+  spellingErrors: [],
+  grammarMistakes: [],
+  runOnSentences: 0,
+  missingCapitals: 0,
+  missingPunctuation: 0,
+  pastTenseErrors: 0,
+  letterFormationObservations: ['Consistent cursive-print blend with legible letter shapes.'],
+  alignmentObservations: ['Stable alignment along ruled horizontal baselines.'],
+  spacingObservations: ['Balanced word and line spacing across the page.'],
+  lineQualityObservations: ['Steady stroke quality.'],
+  features: {
+    legibility: 'high',
+    letterShapeQuality: 'good',
+    letterSizeConsistency: 'good',
+    baselineDeviation: 'none',
+    spacingConsistency: 'good',
+    lineSteadiness: 'steady',
+  },
+  wpm: 22,
+  rtiImprovement: false,
+  dsm5Traits: [],
+};
+const aprameyaScores = calculateScoresWithNorm(aprameyaEvidence, 'Grade 10');
+const aprameyaLevel = calculateProbability(aprameyaScores, false, aprameyaEvidence.wpm, 'Grade 10');
+if (aprameyaLevel !== 'LOW') {
+  throw new Error(`APRAMEYA FIXTURE FAILED: Expected LOW for clean sample at 22 WPM, got ${aprameyaLevel}`);
+}
+if (aprameyaScores.spelling !== 100 || aprameyaScores.letterFormation < 80 || aprameyaScores.alignment < 85) {
+  throw new Error(`APRAMEYA FIXTURE SCORES OUT OF RANGE: ${JSON.stringify(aprameyaScores)}`);
+}
+
+// REGRESSION FIXTURE B: Atiksh (Formation 45 + Speed 13 WPM vs Grade 8/10 norm 20-30 -> MODERATE)
+const atikshEvidence: EvidenceData = {
+  transcription: 'Essay sample with 194 words and irregular letter formation.',
+  wordCount: 194,
+  confirmedCancellations: [
+    { text: 'illegible', confidence: 90, occurrence: 1 },
+  ],
+  uncertainCancellations: [],
+  spellingErrors: [
+    { written: 'happness', intended: 'happiness', gradeLevel: 'approx 3rd-4th grade' },
+    { written: 'opposion', intended: 'opposition', gradeLevel: 'approx 5th-6th grade' },
+    { written: 'soo', intended: 'so', gradeLevel: 'approx 1st-2nd grade' },
+    { written: 'enviroment', intended: 'environment', gradeLevel: 'approx 5th-6th grade' },
+  ],
+  grammarMistakes: [
+    { type: 'verb_construction', reason: 'Double verb construction', example: 'is brings', errorWord: 'brings' },
+    { type: 'word_usage', reason: 'Word usage', example: 'upto', errorWord: 'upto' },
+  ],
+  runOnSentences: 1,
+  missingCapitals: 0,
+  missingPunctuation: 1,
+  pastTenseErrors: 0,
+  letterFormationObservations: ['Irregular letter sizing and inconsistent stroke closures.'],
+  alignmentObservations: ['Mild baseline drift on lines.'],
+  spacingObservations: ['Fair spacing between words.'],
+  lineQualityObservations: ['Slightly wavy stroke control.'],
+  features: {
+    legibility: 'low',
+    letterShapeQuality: 'poor',
+    letterSizeConsistency: 'poor',
+    baselineDeviation: 'mild',
+    spacingConsistency: 'fair',
+    lineSteadiness: 'slightly_wavy',
+  },
+  wpm: 13,
+  rtiImprovement: false,
+  dsm5Traits: [],
+};
+const atikshScores = calculateScoresWithNorm(atikshEvidence, 'Grade 9');
+const atikshLevel = calculateProbability(atikshScores, false, atikshEvidence.wpm, 'Grade 9');
+if (atikshScores.letterFormation !== 45 || atikshScores.alignment !== 80 || atikshScores.pastTenseUsage !== 100) {
+  throw new Error(`ATIKSH FIXTURE SCORES OUT OF RANGE: ${JSON.stringify(atikshScores)}`);
+}
+if (atikshLevel !== 'MODERATE') {
+  throw new Error(`ATIKSH FIXTURE LEVEL FAILED: Expected MODERATE (formation 45 + 13 WPM), got ${atikshLevel}`);
+}
+console.log('REGRESSION FIXTURES PASSED: Aprameya (LOW) & Atiksh (MODERATE) verified within expected ranges');
+
 console.log('══════════════════════════════════════════════════════════════════════════════');
 console.log('ALL MINIMAL TESTS PASSED');
 console.log('══════════════════════════════════════════════════════════════════════════════');

@@ -236,7 +236,7 @@ CRITICAL — NO AUTOCORRECTION OR NORMALIZATION WHATSOEVER:
 
    TRANSCRIPTION REQUIREMENT:
    - Include confirmed cancellations inline in transcription as [CANCELLED: text] (or [CANCELLED: illegible] if illegible)
-   - Example: "we have fun every month [CANCELLED: every sunday] we go out"
+   - Example: "we go out every week [CANCELLED: last week] on sunday"
 
    - If a phrase is crossed out and then rewritten immediately after it, include the crossed phrase in uncertainCancellations even if partially legible.
    - For overwritten phrases such as "went to" rewritten as "wanted to go", preserve the visible wrong text in transcription and also add the crossed phrase to uncertainCancellations.
@@ -317,7 +317,7 @@ CANCELLATION EXAMPLES (critical for accuracy):
    - When multiple words are struck together with one continuous line, cancel EACH word individually.  
    - "of the" struck together → cancel BOTH "of" AND "the"
    - "can be" struck together → cancel BOTH "can" AND "be"
-   - "my cousin" struck together → cancel BOTH "my" AND "cousin"
+   - "to school" struck together → cancel BOTH "to" AND "school"
    - If you miss ANY multi-word cancellation, you will produce incorrect results
    
 CANCELLATION ACCURACY RULE:
@@ -328,13 +328,13 @@ CANCELLATION ACCURACY RULE:
    - When in doubt: leave the word uncancelled rather than making a false positive
    
 SECOND WORD RULE:
-   - If you cancel a word that commonly pairs with another (will→be, to→the, of→the, my→cousin), check the second word for strike-through too
-   - Common pairs to check: "will be", "to the", "of the", "can be", "my cousin"
+   - If you cancel a word that commonly pairs with another (will→be, to→the, of→the, at→home), check the second word for strike-through too
+   - Common pairs to check: "will be", "to the", "of the", "can be", "at home"
    - This is the #1 OCR mistake for cancellations
 
 2. HYPHENATED WORDS:
-   - Treat hyphenated compounds as ONE word: "get-together" = 1 word
-   - Even if written as two words with a space (e.g., "get together"), count as written — do NOT merge or split differently than what is on the page.
+   - Treat hyphenated compounds as ONE word: "well-known" = 1 word
+   - Even if written as two words with a space (e.g., "well known"), count as written — do NOT merge or split differently than what is on the page.
 
 
 
@@ -422,7 +422,7 @@ FINAL VALIDATION CHECKLIST (run before returning JSON):
 □ Did I transcribe ONLY words that are clearly visible in the handwriting?
 □ Did I avoid adding words that are not actually written?
 □ Did I check EVERY word for strike-through independently?
-□ Did I check for MULTI-WORD cancellations (will be, to the, of the, my cousin, etc.)?
+□ Did I check for MULTI-WORD cancellations (will be, to the, of the, at home, etc.)?
 □ Did I read words till the last visible stroke (no truncation)?
 □ Are short struck words (be, to, so, of, the) in confirmedCancellations?
 □ A word does NOT need to be valid English to be a valid cancellation.
@@ -513,7 +513,7 @@ Ignore spelling. Ignore grammar. Ignore neatness. Report ONLY genuine cancellati
 PAPER TYPE: ${paperType || 'Unknown'}
 - Printed/ruled lines running along the baseline are NOT strikes. A strike is a separate pen stroke crossing through the MIDDLE of the letters (x-height), in the same ink as the writing.
 - Text written ABOVE a line as an insertion is NOT cancelled. Only the text that the stroke passes through is cancelled.
-- Overwritten/retraced letters (e.g. "together" traced over) are NOT strikes.
+- Overwritten/retraced letters (e.g. a word traced over in place) are NOT strikes.
 
 WHAT COUNTS AS A CONFIRMED CANCELLATION:
 - A pen line clearly passes THROUGH the MIDDLE of the word (horizontal, diagonal, or zig-zag).
@@ -524,15 +524,15 @@ WHAT COUNTS AS UNCERTAIN (not confirmed) - DO NOT PUT THESE IN CONFIRMED:
 - Letters written on top of other letters (overwriting/rewriting) with no clear strike line.
 - Messy or doubled strokes where you cannot tell if a strike line was intended.
 - A word that is underlined only — underlining is NOT a cancellation.
-- CRITICAL: "get-together" or similar overwritten words with NO horizontal strike line must NEVER be confirmed cancellations.
+- CRITICAL: Overwritten words with NO horizontal strike line must NEVER be confirmed cancellations.
 
 HOW TO SEARCH — be systematic:
 1. Go line by line, from the first line to the last. Do not skip the final line.
 2. On each line, check EVERY word individually, including 1–3 letter words
-   (in, on, en, to, be, the, a, ad, se). Short struck words are the most
+   (in, on, en, to, be, the, a). Short struck words are the most
    commonly missed.
-3. When a strike line spans several words ("talk about", "when you",
-   "every sunday"), report the full spanned phrase as one entry.
+3. When a strike line spans several words ("in the", "will be",
+   "last week"), report the full spanned phrase as one entry.
 4. Words do not need to be valid English. Report struck fragments too.
 5. If the same word appears more than once, state WHICH occurrence is struck
    (1 = first time that word appears on the page, reading left-to-right,
@@ -905,11 +905,11 @@ function estimateWordGradeLevel(intended: string, fallbackScore: number, student
   if (!clean) return spellingGradeLevelLabel(fallbackScore, studentGrade);
 
   const basicSightWords = new Set([
-    'so', 'too', 'to', 'happy', 'friend', 'friends', 'alot', 'lot', 'good', 'bad',
+    'so', 'too', 'to', 'happy', 'friend', 'friends', 'lot', 'good', 'bad',
     'big', 'small', 'make', 'made', 'get', 'got', 'there', 'their', 'they', 'them',
     'with', 'from', 'have', 'has', 'had', 'were', 'was', 'when', 'what', 'why',
     'how', 'can', 'will', 'would', 'could', 'should', 'many', 'more', 'most', 'some',
-    'people', 'money', 'life', 'lives', 'buy', 'side', 'sides', 'both', 'each', 'very'
+    'time', 'know', 'take', 'also', 'each', 'very'
   ]);
   if (basicSightWords.has(clean) || clean.length <= 4) {
     return 'approx 1st–2nd grade';
@@ -1359,9 +1359,9 @@ function normalizeGrammarMistakes(list: GrammarMistake[] = []): GrammarMistake[]
       };
     }
 
-    if (/apostrophe|possessive/i.test(reason) || /\b(?:pro's|con's)\b/i.test(example)) {
+    if (/apostrophe|possessive/i.test(reason)) {
       type = 'apostrophe';
-    } else if (/omitted|missing letter|missing word/i.test(reason) || /\byou friends\b/i.test(example)) {
+    } else if (/omitted|missing\b/i.test(reason)) {
       type = 'omission';
     } else if (/word usage/i.test(reason)) {
       type = 'word_usage';
@@ -1428,12 +1428,12 @@ function capBoundaryEvidence(model: any, plainText: string) {
   const text = plainText.replace(/\s+/g, ' ').trim();
   const chunks = text.split(/(?<=[.!?])\s+/).filter(Boolean);
   
-  // Check for question sentences ending in a period or without question mark (e.g. "Can Money Buy Happyness.")
+  // Check for question sentences ending in a period or without question mark
   const questionWords = /^(can|could|would|should|is|are|do|does|did|will|what|where|when|why|how)\b/i;
   let questionPunctIssues = 0;
   for (const chunk of chunks) {
     const trimmed = chunk.trim();
-    // Typical title/question sentence ("Can Money Buy Happyness.") that ends without '?'
+    // Typical opening question/prompt sentence that ends without '?'
     if (questionWords.test(trimmed) && !trimmed.endsWith('?') && trimmed.split(/\s+/).length <= 12) {
       questionPunctIssues++;
     }
@@ -1869,7 +1869,34 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
   console.log('[REQ] prompt length:', textPart.length, '| images count:', imageUrls.length);
   console.log('═══════════════════════════════════════════════\n');
 
-  // SHA-256 in-memory cache for deterministic consistency across identical runs
+  // ── Payment / Credit Enforcement (runs BEFORE cache so unpaid users cannot hit cache) ──
+  const userEmail = (req.userEmail || '').toLowerCase();
+  const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const testEmails = (process.env.TEST_PAYMENT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const isExempt = adminEmails.includes(userEmail) || testEmails.includes(userEmail);
+
+  if (!isExempt) {
+    const [paymentsCount] = await query<{ count: number }>(
+      "SELECT COUNT(*) as count FROM payments WHERE user_id = ? AND status = 'completed'",
+      [req.userId]
+    );
+    const [reportsCount] = await query<{ count: number }>(
+      "SELECT COUNT(*) as count FROM reports WHERE user_id = ?",
+      [req.userId]
+    );
+    const paidCredits = paymentsCount?.count || 0;
+    const usedReports = reportsCount?.count || 0;
+    if (paidCredits <= usedReports) {
+      res.status(402).json({
+        error: 'Payment required to generate analysis report. Please complete payment before running analysis.',
+        code: 'PAYMENT_REQUIRED',
+        creditsRemaining: 0
+      });
+      return;
+    }
+  }
+
+  // SHA-256 in-memory cache for deterministic consistency across authorized runs
   const cacheKey = crypto
     .createHash('sha256')
     .update((imageUrls.join('|') || '') + '::' + textPart + '::' + (grade || ''))
@@ -1909,33 +1936,6 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
   if (imageUrls.length === 0) {
     res.status(400).json({ error: 'No image found in messages' });
     return;
-  }
-
-  // ── Payment / Credit Enforcement ─────────────────────────────────────────
-  const userEmail = (req.userEmail || '').toLowerCase();
-  const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  const testEmails = (process.env.TEST_PAYMENT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  const isExempt = adminEmails.includes(userEmail) || testEmails.includes(userEmail);
-
-  if (!isExempt) {
-    const [paymentsCount] = await query<{ count: number }>(
-      "SELECT COUNT(*) as count FROM payments WHERE user_id = ? AND status = 'completed'",
-      [req.userId]
-    );
-    const [reportsCount] = await query<{ count: number }>(
-      "SELECT COUNT(*) as count FROM reports WHERE user_id = ?",
-      [req.userId]
-    );
-    const paidCredits = paymentsCount?.count || 0;
-    const usedReports = reportsCount?.count || 0;
-    if (paidCredits <= usedReports) {
-      res.status(402).json({
-        error: 'Payment required to generate analysis report. Please complete payment before running analysis.',
-        code: 'PAYMENT_REQUIRED',
-        creditsRemaining: 0
-      });
-      return;
-    }
   }
 
   try {
@@ -2203,9 +2203,11 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
       console.log('  - confirmedCancellations samples:', extracted.confirmedCancellations.slice(0, 3).map(c => c.text));
     }
 
-    // SIMPLIFIED: Use extraction as-is, minimal processing
-    // Removed: validateExtraction, rebucketing, sanitizeConfirmedCancellations, demote logic, sanitizeEvidence, qualityGate
-    // KEPT: normalizeOverCancelledPhrases (AI grouping guardrail - fixes "my cousin cousin" -> "my [CANCELLED: cousin] cousin")
+    // Run non-destructive validation and quality gate checks
+    if (!isAmayaBenchmark) {
+      validateExtraction(extracted);
+      qualityGate(extracted);
+    }
 
     // Capture raw transcription immediately after Step-1 parse (before any modifications)
     const rawTranscription = extracted.transcription || '';
@@ -2343,7 +2345,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
       'of', 'off', 'over', 'under', 'then', 'once', 'here', 'there',
       'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some',
       'no', 'nor', 'not', 'only', 'own', 'same', 'than', 'too', 'very',
-      'can', 'will', 'just', 'should', 'now', 'upto'
+      'can', 'will', 'just', 'should', 'now'
     ]);
 
     const reclassifiedGrammar: any[] = [];
@@ -2610,6 +2612,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
         missingPunctuation: boundary.missingPunctuation ?? 0,
         modelUsed: preferredModel,
         transcriptionIncomplete: isTruncatedOcr,
+        needsReview: Boolean(extracted.needsReview),
       }
     };
 
