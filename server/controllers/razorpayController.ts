@@ -20,7 +20,7 @@ const razorpayTest = (TEST_KEY_ID && TEST_KEY_SECRET)
   : null;
 
 /** Accounts allowed to pay with test keys. Comma-separated in TEST_PAYMENT_EMAILS. */
-const TEST_PAYMENT_EMAILS = (process.env.TEST_PAYMENT_EMAILS || 'admin@graphiacheck.in')
+const TEST_PAYMENT_EMAILS = (process.env.TEST_PAYMENT_EMAILS || '')
   .split(',')
   .map(e => e.trim().toLowerCase())
   .filter(Boolean);

@@ -48,13 +48,16 @@ export async function exportReportAsPdf(
       el.style.overflow = 'visible';
     });
 
+    const elW = pageEl.scrollWidth || pageEl.offsetWidth || 794;
+    const elH = pageEl.scrollHeight || pageEl.offsetHeight || 1123;
+
     let dataUrl: string;
     try {
       dataUrl = await domToPng(pageEl, {
         scale: 2.2,
         backgroundColor: '#ffffff',
-        width: pageEl.scrollWidth || pageEl.offsetWidth || 794,
-        height: pageEl.scrollHeight || pageEl.offsetHeight || 1123,
+        width: elW,
+        height: elH,
         style: {
           overflow: 'visible',
           height: 'auto',
@@ -72,7 +75,12 @@ export async function exportReportAsPdf(
       pdf.addPage();
     }
 
-    pdf.addImage(dataUrl, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+    // Preserve captured page aspect ratio to avoid vertical/horizontal stretching
+    const ratio = Math.min(pdfWidth / elW, pdfHeight / elH);
+    const renderW = elW * ratio;
+    const renderH = elH * ratio;
+    const offsetX = (pdfWidth - renderW) / 2;
+    pdf.addImage(dataUrl, 'PNG', offsetX, 0, renderW, renderH, undefined, 'FAST');
   }
 
   pdf.save(fileName);

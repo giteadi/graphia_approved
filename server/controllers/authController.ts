@@ -34,10 +34,15 @@ export async function register(req: Request, res: Response): Promise<void> {
     .split(',')
     .map(e => e.trim().toLowerCase())
     .filter(Boolean);
+  const restrictedEmails = (process.env.RESTRICTED_REGISTRATION_EMAILS || '')
+    .split(',')
+    .map(e => e.trim().toLowerCase())
+    .filter(Boolean);
+  const restrictedDomain = (process.env.RESTRICTED_REGISTRATION_DOMAIN || '@graphiacheck.in').toLowerCase().trim();
 
   const isRestricted = adminEmails.includes(normalizedEmail) ||
-    normalizedEmail.endsWith('@graphiacheck.in') ||
-    normalizedEmail === 'adityasharma10102000@gmail.com';
+    restrictedEmails.includes(normalizedEmail) ||
+    (restrictedDomain ? normalizedEmail.endsWith(restrictedDomain) : false);
 
   if (isRestricted) {
     res.status(403).json({ error: 'Direct registration is restricted for administrative accounts and domains.' });

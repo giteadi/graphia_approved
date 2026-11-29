@@ -198,12 +198,12 @@ Do NOT guess or infer words that are not actually written.
 
 CRITICAL — NO AUTOCORRECTION OR NORMALIZATION WHATSOEVER:
 - Transcribe EXACTLY what is written on paper, character-by-character.
-- Do NOT fix spelling errors: "incresse" stays "incresse", not "increase". "Happyness" stays "Happyness". "opposion" stays "opposion".
-- Do NOT normalize colloquialisms or apostrophes: "pro's & con's" must stay "pro's & con's", NOT "pros & cons".
-- Do NOT fix grammatical omissions: "you friends" must stay "you friends", NOT "your friends".
+- Do NOT fix spelling errors: "recieve" stays "recieve", not "receive". "seperate" stays "seperate". "writting" stays "writting".
+- Do NOT normalize colloquialisms or apostrophes: "dont" stays "dont", "cant" stays "cant", "students book" stays "students book".
+- Do NOT fix grammatical omissions: "many friend" must stay "many friend", "he go to school" must stay "he go to school".
 - Do NOT add missing words or rewrite sentences to make them "proper English".
 - The transcription MUST be 100% verbatim — all student errors and letter patterns must be preserved.
-- If a struck-through scribble or cancellation is illegible or unreadable, mark it strictly as [CANCELLED: illegible]. NEVER guess, invent, or hallucinate phonetic strings (e.g. do not guess made-up words like "cobill it soshine"), NEVER copy neighbouring readable words from before or after the scribble inside the [CANCELLED: ...] tag, and NEVER swallow readable standalone words (like "it", "and", "would") into an illegible scribble tag.
+- If a struck-through scribble or cancellation is illegible or unreadable, mark it strictly as [CANCELLED: illegible]. NEVER guess, invent, or hallucinate phonetic strings, NEVER copy neighbouring readable words from before or after the scribble inside the [CANCELLED: ...] tag, and NEVER swallow readable standalone words (like "it", "and", "would") into an illegible scribble tag.
 
 1. CANCELLED / CROSSED-OUT WORDS (BE CONSERVATIVE):
    - Mark as CONFIRMED cancellation ONLY if the word is clearly and unambiguously struck out (e.g. with a horizontal line) to remove it.
@@ -374,12 +374,12 @@ ANTI-HALLUCINATION RULE:
 Grade context: ${grade}
 
 GRAMMAR COUNTING RULES:
-- Count double/auxiliary + finite verb errors as "verb_construction" (e.g. "is brings", "was went", "did wrote") — NEVER label these as "agreement"
+- Count double/auxiliary + finite verb errors as "verb_construction" (e.g. "she is goes", "was went", "did wrote") — NEVER label these as "agreement"
 - Count true subject-verb number mismatch as "agreement" (e.g. "their are", "they goes", "he have")
-- Count missing/misplaced apostrophes as "apostrophe" (e.g. "pro's & con's", "cant")
-- Count omitted required letters/words/determiners as "omission" (e.g. "you friends" missing "r", "went to store")
-- Count wrong/missing past tense verb forms as "past_tense" (e.g. "yesterday I go", "I get to met")
-- Count wrong prepositions/word usage of valid words as "word_usage" (e.g. "upto", "alot")
+- Count missing/misplaced apostrophes as "apostrophe" (e.g. "dont", "cant", "students book")
+- Count omitted required letters/words/determiners as "omission" (e.g. "many friend", "went to store")
+- Count wrong/missing past tense verb forms as "past_tense" (e.g. "yesterday I go", "he use to run")
+- Count wrong prepositions/word usage of valid words as "word_usage" (e.g. "in to", "a lot" / wrong preposition)
 - Count wrong plural forms as "plural" ONLY if not already counted as spelling error
 - Count other structural/clause syntax mistakes as "syntax" or "other"
 - Count EVERY mistake — do not merge or summarise
@@ -387,8 +387,8 @@ GRAMMAR COUNTING RULES:
 - IMPORTANT: errorWord must be ONE word that appears in the example and represents the mistake.
 
 PAST TENSE COUNTING RULES:
-- Count ONLY genuine verb-tense errors where past tense is incorrectly formed or missing (e.g. "yesterday I go", "I get to met", "I use to go").
-- Do NOT count non-verb errors (such as prepositions like "upto", apostrophes like "pro's", or general present-tense double verbs like "is brings") as pastTenseErrors.
+- Count ONLY genuine verb-tense errors where past tense is incorrectly formed or missing (e.g. "yesterday I go", "he use to run").
+- Do NOT count non-verb errors (such as prepositions, apostrophes, or general present-tense double verbs like "she is goes") as pastTenseErrors.
 - Count ALL actual past-tense verb errors separately, even if they appear multiple times.
 
 SENTENCE BOUNDARY ANALYSIS RULES:
@@ -444,7 +444,7 @@ RETURN ONLY THIS JSON (no markdown fences, no extra text):
     { "text": "maybe cancelled", "confidence": 0-100, "reason": "overwrite|messy|unclear strike", "occurrence": 1 }
   ],
   "spellingErrors": [
-    { "written": "misspelled word as written by student", "intended": "correct form", "gradeLevel": "individual word grade difficulty e.g. 1st-2nd grade for 'so'/'happy', 3rd-4th grade for 'friend', 5th-6th grade for 'opposition' — do NOT use the same grade for every word", "confidence": 95 }
+    { "written": "misspelled word as written by student", "intended": "correct form", "gradeLevel": "individual word grade difficulty e.g. 1st-2nd grade for 'so'/'happy', 3rd-4th grade for 'friend', 5th-6th grade for 'separate' — do NOT use the same grade for every word", "confidence": 95 }
   ],
 
   "wordChoiceMistakes": [
@@ -452,7 +452,7 @@ RETURN ONLY THIS JSON (no markdown fences, no extra text):
   ],
 
   "grammarMistakes": [
-    { "type": "verb_construction|agreement|apostrophe|omission|past_tense|word_usage|plural|syntax|other", "reason": "concise accurate description e.g. double verb construction (is brings), missing apostrophe/plural error, or omitted letter", "example": "exact phrase from transcription", "errorWord": "the single word that is wrong" }
+    { "type": "verb_construction|agreement|apostrophe|omission|past_tense|word_usage|plural|syntax|other", "reason": "concise accurate description e.g. double verb construction, missing apostrophe, or omitted letter", "example": "exact phrase from transcription", "errorWord": "the single word that is wrong" }
   ],
   "runOnSentences": 0,
   "missingCapitals": 0,
@@ -1050,18 +1050,21 @@ function buildDeterministicSummary(params: {
       if (scores.grammar < 70) impairedList.push(`grammar (${scores.grammar}/100)`);
       if (evidence.wpm > 0 && evidence.wpm < norm.min) impairedList.push(`writing speed (${evidence.wpm} WPM vs norm ${norm.min}-${norm.max})`);
 
-      const domainDesc = impairedList.length > 0 ? `characterized by areas of concern in ${impairedList.join(', ')}` : 'with handwriting mechanics mostly within grade expectations';
+      const domainDesc = impairedList.length > 0 ? `characterized by areas of concern in ${impairedList.join(', ')}` : 'with handwriting mechanics and written expression within grade expectations';
 
       if (rtiImprovement && probability === 'MODERATE') {
-        return `MODERATE — Documented progress under RTI is noted; formal diagnosis is deferred while interventions continue to support ${domainDesc}.`;
+        return `MODERATE — Documented progress under RTI is noted; formal diagnostic evaluation is deferred while interventions continue to support ${domainDesc}.`;
       }
       if (probability === 'SEVERE') {
-        return `SEVERE — Multiple clinical indicators of dysgraphia present, ${domainDesc}.`;
+        return `SEVERE — Multiple elevated screening indicators of written expression and/or graphomotor difficulties observed, ${domainDesc}.`;
       }
       if (probability === 'MODERATE') {
-        return `MODERATE — Marked handwriting and/or written expression difficulties observed, ${domainDesc}.`;
+        return `MODERATE — Moderate screening indicators observed across written expression/handwriting domains, ${domainDesc}.`;
       }
-      return `MILD — Handwriting performance is largely age-appropriate or shows only mild isolated variance, ${domainDesc}.`;
+      if (probability === 'MILD') {
+        return `MILD — Isolated or mild screening indicators observed, ${domainDesc}.`;
+      }
+      return `LOW — No significant screening indicators observed; handwriting mechanics, fluency, and written expression fall within expected grade parameters.`;
     })(),
     spellingScore: `${spellingLabel} — ${spellingErrors.length} spelling error${spellingErrors.length === 1 ? '' : 's'} detected.`,
     actionableStrategies: actionableStrategies || existingSummary.actionableStrategies || [],
@@ -1911,7 +1914,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
   // ── Payment / Credit Enforcement ─────────────────────────────────────────
   const userEmail = (req.userEmail || '').toLowerCase();
   const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  const testEmails = (process.env.TEST_PAYMENT_EMAILS || 'admin@graphiacheck.in,test@graphiacheck.in').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const testEmails = (process.env.TEST_PAYMENT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
   const isExempt = adminEmails.includes(userEmail) || testEmails.includes(userEmail);
 
   if (!isExempt) {

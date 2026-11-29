@@ -56,7 +56,8 @@ const getProbabilityDisplayLabel = (probabilityEstimate = '') => {
   const label = probabilityEstimate.toUpperCase();
   if (label.includes('SEVERE') || label.includes('HIGH')) return 'SEVERE';
   if (label.includes('MODERATE')) return 'MODERATE';
-  return 'MILD';
+  if (label.includes('MILD')) return 'MILD';
+  return 'LOW';
 };
 
 const formatTitleCase = (value: string): string => {
@@ -3924,15 +3925,17 @@ ${result.report}
                               {result.summary.assessmentRecommendation || (
                                 (interventionTried && interventionImproved === 'yes')
                                   ? "Continued monitoring and support are recommended. Because the student has shown positive improvement with current interventions, a formal psycho-educational evaluation is not recommended at this time."
-                                  : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
-                                      ? "Handwriting and written expression are generally within expected grade parameters or show only mild isolated variance. Continued classroom monitoring is recommended."
-                                      : "Based on the evidence, a formal psycho-educational assessment is recommended.")
+                                  : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'LOW'
+                                      ? "No significant screening indicators observed. Handwriting and written expression fall within expected grade parameters."
+                                      : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                      ? "Isolated or mild screening indicators observed. Classroom monitoring and targeted accommodations are recommended."
+                                      : "Based on the screening evidence, a formal psycho-educational assessment is recommended.")
                               )}
                             </p>
                           </div>
                           <div className="border border-red-200 rounded-md p-3.5 bg-red-50/15 flex flex-col shadow-xs">
                             <h4 className="text-[#991B1B] font-bold text-[8.5pt] uppercase tracking-wider mb-1.5 font-sans border-b border-red-200/60 pb-1">
-                              PROBABILITY
+                              SCREENING INDICATOR LEVEL
                             </h4>
                             <p className="text-[8pt] leading-relaxed text-gray-800 font-sans">
                               {result.summary.probabilityEstimate || "Moderate probability of underlying written expression difficulties based on severely delayed fluency and working memory errors, but formal diagnosis is deferred due to positive RTI response."}
@@ -4227,9 +4230,11 @@ ${result.report}
                                 {result.summary.assessmentRecommendation || (
                                   (interventionTried && interventionImproved === 'yes')
                                     ? "Continued monitoring and support are recommended. Because the student has shown positive improvement with current interventions, a formal psycho-educational evaluation is not recommended at this time."
-                                    : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
-                                        ? "Handwriting and written expression are generally within expected grade parameters or show only mild isolated variance. Continued classroom monitoring is recommended."
-                                        : "Based on the evidence, a formal psycho-educational assessment is recommended.")
+                                    : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'LOW'
+                                        ? "No significant screening indicators observed. Handwriting and written expression fall within expected grade parameters."
+                                        : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                        ? "Isolated or mild screening indicators observed. Classroom monitoring and targeted accommodations are recommended."
+                                        : "Based on the screening evidence, a formal psycho-educational assessment is recommended.")
                                 )}
                               </div>
                             </div>
@@ -4239,6 +4244,8 @@ ${result.report}
                                 ? 'border-red-300'
                                 : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MODERATE'
                                 ? 'border-amber-300'
+                                : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                ? 'border-sky-300'
                                 : 'border-emerald-300'
                             }`}>
                               <div className={`text-white px-3 py-1 font-bold uppercase tracking-wider text-[7.5pt] ${
@@ -4246,9 +4253,11 @@ ${result.report}
                                   ? 'bg-[#DC2626]'
                                   : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MODERATE'
                                   ? 'bg-amber-600'
+                                  : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                  ? 'bg-sky-600'
                                   : 'bg-emerald-600'
                               }`}>
-                                PROBABILITY ESTIMATE: {getProbabilityDisplayLabel(result.summary.probabilityEstimate)}
+                                SCREENING INDICATOR LEVEL: {getProbabilityDisplayLabel(result.summary.probabilityEstimate)}
                               </div>
                               <div className="p-2.5 text-[8pt] text-gray-800 leading-relaxed bg-white">
                                 {result.summary.probabilityEstimate || "Moderate probability of underlying written expression difficulties based on severely delayed fluency and working memory errors, but formal diagnosis is deferred due to positive RTI response."}

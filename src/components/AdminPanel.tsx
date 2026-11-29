@@ -354,7 +354,9 @@ export default function AdminPanel() {
       return 'bg-orange-100 text-orange-800';
     } else if (prob.includes('moderate')) {
       return 'bg-yellow-100 text-yellow-800';
-    } else if (prob.includes('low') || prob.includes('mild')) {
+    } else if (prob.includes('mild')) {
+      return 'bg-sky-100 text-sky-800';
+    } else if (prob.includes('low')) {
       return 'bg-green-100 text-green-800';
     }
     return 'bg-gray-100 text-gray-800';

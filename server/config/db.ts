@@ -1,9 +1,8 @@
 import dotenv from 'dotenv';
+// Clear empty-string inherited variables from PM2/shell so .env can populate them without overriding real env vars
+if (process.env.DB_PASSWORD === '') delete process.env.DB_PASSWORD;
+if (process.env.JWT_SECRET === '') delete process.env.JWT_SECRET;
 dotenv.config();
-// If DB_PASSWORD was inherited as empty string from PM2/shell, allow .env to populate it
-if (!process.env.DB_PASSWORD || !process.env.JWT_SECRET) {
-  dotenv.config({ override: true });
-}
 import mysql, { PoolConnection } from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
 

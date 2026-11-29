@@ -446,7 +446,7 @@ export function calculateScoresWithNorm(e: EvidenceData, grade: string): Scores 
   return scores;
 }
 
-// ─── Probability engine (3-level DSM-5 severity: MILD / MODERATE / SEVERE) ───
+// ─── Screening Indicator engine (4-level: LOW / MILD / MODERATE / SEVERE) ──────
 export function calculateProbability(
   scores: Scores,
   rtiImprovement: boolean,
@@ -482,8 +482,8 @@ export function calculateProbability(
     speedAssessed && scores.writingSpeed <= 60
   ].filter(Boolean).length;
 
-  // Determine base DSM-5 severity level (Mild / Moderate / Severe)
-  let severity: 'MILD' | 'MODERATE' | 'SEVERE' = 'MILD';
+  // Determine base screening indicator level
+  let level: 'LOW' | 'MILD' | 'MODERATE' | 'SEVERE' = 'LOW';
 
   if (
     scores.grammar < 20 ||
@@ -492,29 +492,32 @@ export function calculateProbability(
     (severeFluency && spelling <= 40) ||
     impaired >= 3
   ) {
-    severity = 'SEVERE';
+    level = 'SEVERE';
   } else if (
     severeFluency ||
     (spelling < 70 && slowForGrade) ||
     impaired >= 2
   ) {
-    severity = 'MODERATE';
+    level = 'MODERATE';
+  } else if (impaired === 1 || slowForGrade) {
+    // Isolated single-domain concern or borderline reduced speed (50-99% of norm min)
+    level = 'MILD';
   } else {
-    // 0 or 1 isolated domain impaired, or borderline writing speed (50-99% of norm min)
-    severity = 'MILD';
+    // Zero impaired domains and speed within grade expectations (or unmeasured)
+    level = 'LOW';
   }
 
   // Response to Intervention (RTI) rule (DSM-5 Criterion A):
   // When a student has documented intervention in place and is showing positive progress,
-  // formal diagnosis is deferred and severity is capped at MODERATE (unless extreme collapse).
-  if (rtiImprovement && severity === 'SEVERE') {
+  // formal evaluation is deferred and screening level is capped at MODERATE (unless extreme collapse).
+  if (rtiImprovement && level === 'SEVERE') {
     if (scores.grammar < 20 || (spelling <= 20 && severeFluency && visualImpairedCount >= 3)) {
       return 'SEVERE';
     }
     return 'MODERATE';
   }
 
-  return severity;
+  return level;
 }
 
 // ─── Actionable strategies library ───────────────────────────────────────────

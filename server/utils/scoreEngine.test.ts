@@ -422,7 +422,7 @@ if (maybeCount !== 6) {
 }
 console.log('REGRESSION TEST PASSED: MAYBE-CANCELLED counted as 6 words');
 
-// DSM-5 SEVERITY CALIBRATION TESTS (MILD / MODERATE / SEVERE)
+// DSM-5 / SCREENING INDICATOR CALIBRATION TESTS (LOW / MILD / MODERATE / SEVERE)
 const baseScoreTemplate = {
   spelling: 85,
   grammar: 90,
@@ -431,45 +431,54 @@ const baseScoreTemplate = {
   letterFormation: 85,
   alignment: 85,
   spatialOrganisation: 85,
-  writingSpeed: 72,
+  writingSpeed: 80,
   writingSpeedAssessed: true,
   lineQuality: 85,
   horizontal: 85,
   vertical: 85,
-  mechanics: 83,
+  mechanics: 84,
 };
 
+// Case 0: Completely age-appropriate student (0 impaired domains, normal speed 24 WPM vs Grade 6 norm 20-30) -> LOW
+if (calculateProbability(baseScoreTemplate, false, 24, 'Grade 6') !== 'LOW') {
+  throw new Error('SCREENING LOW TEST FAILED: Expected LOW for healthy student with 0 impaired domains');
+}
+if (calculateProbability(baseScoreTemplate, true, 24, 'Grade 6') !== 'LOW') {
+  throw new Error('SCREENING LOW + RTI TEST FAILED: Expected LOW not to inflate when 0 impaired domains');
+}
+
 // Case 1: Borderline speed (17 WPM vs Grade 6 norm 20-30 -> 85%) with no other deficits -> MILD
-const mildSpeedProb = calculateProbability(baseScoreTemplate, false, 17, 'Grade 6');
+const mildBorderlineSpeed = { ...baseScoreTemplate, writingSpeed: 72 };
+const mildSpeedProb = calculateProbability(mildBorderlineSpeed, false, 17, 'Grade 6');
 if (mildSpeedProb !== 'MILD') {
-  throw new Error(`DSM-5 MILD TEST FAILED: Expected MILD for borderline speed, got ${mildSpeedProb}`);
+  throw new Error(`SCREENING MILD TEST FAILED: Expected MILD for borderline speed, got ${mildSpeedProb}`);
 }
 
 // Case 2: Single isolated domain impairment (letterFormation 55, normal speed) + RTI -> MILD
 const mildSingleDomain = { ...baseScoreTemplate, letterFormation: 55, writingSpeed: 80 };
 if (calculateProbability(mildSingleDomain, false, 22, 'Grade 6') !== 'MILD') {
-  throw new Error('DSM-5 MILD SINGLE DOMAIN TEST FAILED: Expected MILD');
+  throw new Error('SCREENING MILD SINGLE DOMAIN TEST FAILED: Expected MILD');
 }
 if (calculateProbability(mildSingleDomain, true, 22, 'Grade 6') !== 'MILD') {
-  throw new Error('DSM-5 MILD + RTI TEST FAILED: Expected MILD not to inflate to MODERATE');
+  throw new Error('SCREENING MILD + RTI TEST FAILED: Expected MILD not to inflate to MODERATE');
 }
 
 // Case 3: Two independent domains impaired (letterFormation 45 + writingSpeed 60 at 13 WPM) -> MODERATE
 const moderateTwoDomains = { ...baseScoreTemplate, letterFormation: 45, writingSpeed: 60 };
 const modProb = calculateProbability(moderateTwoDomains, false, 13, 'Grade 6');
 if (modProb !== 'MODERATE') {
-  throw new Error(`DSM-5 MODERATE TEST FAILED: Expected MODERATE for 2 impaired domains, got ${modProb}`);
+  throw new Error(`SCREENING MODERATE TEST FAILED: Expected MODERATE for 2 impaired domains, got ${modProb}`);
 }
 
 // Case 4: Three independent domains impaired (spelling 50 + letterFormation 45 + writingSpeed 40 at 8 WPM) -> SEVERE, capped at MODERATE with RTI
 const severeThreeDomains = { ...baseScoreTemplate, spelling: 50, letterFormation: 45, writingSpeed: 40 };
 if (calculateProbability(severeThreeDomains, false, 8, 'Grade 6') !== 'SEVERE') {
-  throw new Error('DSM-5 SEVERE TEST FAILED: Expected SEVERE for 3+ impaired domains');
+  throw new Error('SCREENING SEVERE TEST FAILED: Expected SEVERE for 3+ impaired domains');
 }
 if (calculateProbability(severeThreeDomains, true, 8, 'Grade 6') !== 'MODERATE') {
-  throw new Error('DSM-5 SEVERE + RTI CAP TEST FAILED: Expected MODERATE cap when RTI positive');
+  throw new Error('SCREENING SEVERE + RTI CAP TEST FAILED: Expected MODERATE cap when RTI positive');
 }
-console.log('DSM-5 SEVERITY CALIBRATION TESTS PASSED: MILD / MODERATE / SEVERE verified');
+console.log('SCREENING INDICATOR CALIBRATION TESTS PASSED: LOW / MILD / MODERATE / SEVERE verified');
 
 console.log('══════════════════════════════════════════════════════════════════════════════');
 console.log('ALL MINIMAL TESTS PASSED');

@@ -32,7 +32,6 @@ export default function AuthPage({ onAuth, onBack }: AuthPageProps) {
 
     if (isAdminRole) {
       setMode('login');
-      setEmail('admin@graphiacheck.in');
     }
   }, [onAuth, isAdminRole]);
 
