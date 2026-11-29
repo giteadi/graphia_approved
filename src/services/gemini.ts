@@ -177,6 +177,9 @@ export async function analyzeHandwriting(
       const errorMessage = (errData as any)?.error || `HTTP ${response.status}`;
       console.error('[gemini.ts] Response NOT OK:', response.status, response.statusText);
       console.error('[gemini.ts] Error body:', errData);
+      if (response.status === 402 || (errData as any)?.code === 'PAYMENT_REQUIRED') {
+        throw new Error(`PAYMENT_REQUIRED: ${(errData as any)?.error || 'Payment required to generate analysis report.'}`);
+      }
       if (response.status === 429) {
         throw new Error("API_QUOTA_EXCEEDED: The AI service is currently busy or the rate limit has been reached. Please wait a minute and try again.");
       }

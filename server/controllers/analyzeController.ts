@@ -1869,46 +1869,6 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
   console.log('[REQ] prompt length:', textPart.length, '| images count:', imageUrls.length);
   console.log('═══════════════════════════════════════════════\n');
 
-  // ── Payment / Credit Enforcement (runs BEFORE cache so unpaid users cannot hit cache) ──
-  const userEmail = (req.userEmail || '').toLowerCase();
-  const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  const testEmails = (process.env.TEST_PAYMENT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  const isExempt = adminEmails.includes(userEmail) || testEmails.includes(userEmail);
-
-  if (!isExempt) {
-    const [paymentsCount] = await query<{ count: number }>(
-      "SELECT COUNT(*) as count FROM payments WHERE user_id = ? AND status = 'completed'",
-      [req.userId]
-    );
-    const [reportsCount] = await query<{ count: number }>(
-      "SELECT COUNT(*) as count FROM reports WHERE user_id = ?",
-      [req.userId]
-    );
-    const paidCredits = paymentsCount?.count || 0;
-    const usedReports = reportsCount?.count || 0;
-    if (paidCredits <= usedReports) {
-      res.status(402).json({
-        error: 'Payment required to generate analysis report. Please complete payment before running analysis.',
-        code: 'PAYMENT_REQUIRED',
-        creditsRemaining: 0
-      });
-      return;
-    }
-  }
-
-  // SHA-256 in-memory cache for deterministic consistency across authorized runs
-  const cacheKey = crypto
-    .createHash('sha256')
-    .update((imageUrls.join('|') || '') + '::' + textPart + '::' + (grade || ''))
-    .digest('hex');
-
-  const cached = analysisCache.get(cacheKey);
-  if (cached && (Date.now() - cached.timestamp < 3600 * 1000)) {
-    console.log('[analyzeController] Cache HIT for identical sample & parameters (SHA256):', cacheKey.slice(0, 12));
-    res.json(cached.data);
-    return;
-  }
-
   function extract(key: string): string | undefined {
     const m = textPart.match(new RegExp(`- ${key}:\\s*(.+)`));
     return m?.[1]?.trim();
@@ -1936,6 +1896,70 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
   if (imageUrls.length === 0) {
     res.status(400).json({ error: 'No image found in messages' });
     return;
+  }
+
+  // User-scoped SHA-256 cache key so no report/metadata ever leaks across users
+  const cacheKey = crypto
+    .createHash('sha256')
+    .update(String(req.userId || 'anon') + '::' + (imageUrls.join('|') || '') + '::' + textPart + '::' + (grade || ''))
+    .digest('hex');
+
+  const cached = analysisCache.get(cacheKey);
+
+  // ── Atomic Payment / Credit Enforcement ───────────────────────────────────
+  const userEmail = (req.userEmail || '').toLowerCase();
+  const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const testEmails = (process.env.TEST_PAYMENT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const isExempt = adminEmails.includes(userEmail) || testEmails.includes(userEmail);
+
+  let creditConsumed = false;
+  let consumedPaymentId: number | null = null;
+  const refundConsumedCredit = async () => {
+    if (!creditConsumed) return;
+    try {
+      if (consumedPaymentId) {
+        await query('UPDATE payments SET consumed = 0 WHERE id = ?', [consumedPaymentId]);
+        console.log(`[Payment] Refunded unfulfilled credit on payment ID ${consumedPaymentId}`);
+      } else {
+        await query(
+          "UPDATE payments SET consumed = 0 WHERE user_id = ? AND status = 'completed' AND consumed = 1 ORDER BY id DESC LIMIT 1",
+          [req.userId]
+        );
+        console.log(`[Payment] Refunded latest consumed credit for user ${req.userId}`);
+      }
+    } catch (refundErr: any) {
+      console.error('[Payment] Failed to refund credit:', refundErr?.message);
+    }
+    creditConsumed = false;
+    consumedPaymentId = null;
+  };
+
+  // Serve user's own recent cached retry without burning another credit; otherwise atomically claim 1 credit
+  if (cached && (Date.now() - cached.timestamp < 3600 * 1000)) {
+    console.log('[analyzeController] User-scoped Cache HIT (SHA256):', cacheKey.slice(0, 12));
+    res.json(cached.data);
+    return;
+  }
+
+  if (!isExempt) {
+    const consumeRes: any = await query(
+      `UPDATE payments
+       SET id = LAST_INSERT_ID(id), consumed = 1
+       WHERE user_id = ? AND status = 'completed' AND consumed = 0
+       ORDER BY id ASC LIMIT 1`,
+      [req.userId]
+    );
+    if (!consumeRes?.affectedRows) {
+      res.status(402).json({
+        error: 'Payment required to generate analysis report. Please complete payment before running analysis.',
+        code: 'PAYMENT_REQUIRED',
+        creditsRemaining: 0
+      });
+      return;
+    }
+    creditConsumed = true;
+    consumedPaymentId = consumeRes.insertId || null;
+    console.log(`[Payment] Atomically consumed credit (payment ID ${consumedPaymentId || 'unknown'}) for user ${req.userId}`);
   }
 
   try {
@@ -2006,9 +2030,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
     );
 
     if (!extracted || !extracted.transcription) {
-      console.error('[Step 1] JSON parse & repair failed');
-      res.status(500).json({ error: 'Evidence extraction failed — invalid JSON. Please retry.' });
-      return;
+      throw new Error('Evidence extraction failed — invalid JSON. Please retry.');
     }
 
     // Clean any runaway [CANCELLED: ...] loops from transcription
@@ -2636,6 +2658,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
 
   } catch (error: any) {
     console.error('[analyzeController] Error:', error?.message);
+    await refundConsumedCredit();
     res.status(error?.status || 500).json({ error: error?.message || 'Internal server error' });
   }
 }

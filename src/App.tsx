@@ -1632,7 +1632,10 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
     } catch (err: any) {
       console.error(err);
       const errorMessage = err?.message || '';
-      if (errorMessage.includes('API_QUOTA_EXCEEDED')) {
+      if (errorMessage.includes('PAYMENT_REQUIRED')) {
+        setError('Payment required before generating the report. Please complete payment to continue.');
+        setActiveStep(3);
+      } else if (errorMessage.includes('API_QUOTA_EXCEEDED')) {
         setError(errorMessage.split('API_QUOTA_EXCEEDED: ')[1]);
       } else if (errorMessage.includes('SAFETY_FILTER')) {
         setError(errorMessage.split('SAFETY_FILTER: ')[1]);

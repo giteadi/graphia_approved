@@ -182,44 +182,18 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
       : `${baseDescription} | ${contactEmail || ''}`;
 
     const paymentResult = await query(
-      `INSERT INTO payments (user_id, amount, currency, status, payment_method, description, is_test, payment_date)
-       VALUES (?, ?, 'INR', 'completed', 'razorpay', ?, ?, NOW())`,
+      `INSERT INTO payments (user_id, amount, currency, status, payment_method, description, is_test, consumed, payment_date)
+       VALUES (?, ?, 'INR', 'completed', 'razorpay', ?, ?, 0, NOW())`,
       [effectiveUserId, paymentAmount, paymentDescription, isTestPayment ? 1 : 0]
     );
 
     const paymentId = (paymentResult as any).insertId;
-    console.log(`[Razorpay] Payment stored: ID ${paymentId}, User ID ${effectiveUserId}, Mode ${signatureMode}`);
-
-    // Check if report data contains high probability
-    const probability = report_data?.probability || 'Unknown';
-    const isHighProbability = probability.toLowerCase().includes('severe') || probability.toLowerCase().includes('high');
-
-    // Combine email and phone for contact_info (reuse variables from above)
-    const contactInfo = contactPhone ? `${contactEmail || ''} | ${contactPhone}` : contactEmail;
-
-    // Store report with probability information
-    await query(
-      `INSERT INTO reports (user_id, grade, report_text, probability, is_high_probability, student_name, student_age, contact_info, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [
-        effectiveUserId,
-        report_data?.grade || 'Unknown',
-        JSON.stringify(report_data),
-        probability,
-        isHighProbability ? 1 : 0,
-        (report_data?.studentName || report_data?.student_name || '').slice(0, 100) || null,
-        (report_data?.age || report_data?.student_age || '').slice(0, 50) || null,
-        (contactInfo || '').slice(0, 200) || null
-      ]
-    );
-
-    console.log(`[Razorpay] Payment verified and stored: Payment ID ${paymentId}, User ID ${effectiveUserId}, High Probability: ${isHighProbability}`);
+    console.log(`[Razorpay] Payment verified and stored (unconsumed credit): ID ${paymentId}, User ID ${effectiveUserId}, Mode ${signatureMode}`);
 
     res.json({
       success: true,
       data: {
         paymentId,
-        isHighProbability,
         isTestPayment,
         message: 'Payment verified successfully'
       }

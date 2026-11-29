@@ -137,6 +137,47 @@ export async function initDB() {
         }
       }
 
+      // Track whether each paid credit has been consumed by /api/analyze
+      let addedConsumedCol = false;
+      try {
+        await conn.execute('ALTER TABLE payments ADD COLUMN consumed TINYINT NOT NULL DEFAULT 0');
+        addedConsumedCol = true;
+      } catch (err: any) {
+        if (err.code !== 'ER_DUP_FIELDNAME') {
+          console.warn('[DB] Note on payments.consumed column:', err.message);
+        }
+      }
+
+      // One-time backfill for pre-existing users: mark up to report_count completed payments as consumed
+      if (addedConsumedCol) {
+        try {
+          const [usersWithPayments] = await conn.execute<any[]>(
+            "SELECT user_id, COUNT(*) AS pay_count FROM payments WHERE status = 'completed' GROUP BY user_id"
+          );
+          for (const row of usersWithPayments as any[]) {
+            const [repRows] = await conn.execute<any[]>(
+              'SELECT COUNT(*) AS rep_count FROM reports WHERE user_id = ?',
+              [row.user_id]
+            );
+            const usedCount = Math.min(
+              Number((repRows as any[])[0]?.rep_count || 0),
+              Number(row.pay_count || 0)
+            );
+            if (usedCount > 0) {
+              await conn.execute(
+                `UPDATE payments SET consumed = 1
+                 WHERE user_id = ? AND status = 'completed'
+                 ORDER BY id ASC LIMIT ${usedCount}`,
+                [row.user_id]
+              );
+            }
+          }
+          console.log('[DB] Migrated historical payments.consumed status ✓');
+        } catch (migErr: any) {
+          console.warn('[DB] Migration note on payments.consumed:', migErr.message);
+        }
+      }
+
       // Create admin user if not exists
       const adminExists = await query('SELECT id FROM users WHERE email = ?', ['admin@graphiacheck.in']);
       if (adminExists.length === 0) {
