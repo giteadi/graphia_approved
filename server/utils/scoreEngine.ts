@@ -19,7 +19,7 @@ export interface EvidenceData {
   wordChoiceMistakes?: Array<{ written: string; intended: string; confidence?: number; type?: string }>;
 
   // Grammar
-  grammarMistakes: Array<{ type: 'agreement' | 'plural' | 'syntax' | 'other'; example: string; errorWord?: string }>;
+  grammarMistakes: Array<{ type: 'agreement' | 'verb_construction' | 'extra_verb' | 'apostrophe' | 'omission' | 'word_usage' | 'past_tense' | 'plural' | 'syntax' | 'other'; example: string; errorWord?: string; reason?: string; occurrence?: number }>;
   runOnSentences: number;
   missingCapitals: number;
   missingPunctuation: number;
@@ -248,10 +248,16 @@ function scoreGrammar(
   let errorWeight = 0;
   for (const m of mistakes) {
     switch (m.type) {
-      case 'syntax':    errorWeight += 2.0; break;
-      case 'agreement': errorWeight += 1.5; break;
-      case 'plural':    errorWeight += 1.5; break;
-      default:          errorWeight += 1.0;
+      case 'syntax':            errorWeight += 2.0; break;
+      case 'agreement':         errorWeight += 1.5; break;
+      case 'verb_construction':
+      case 'extra_verb':        errorWeight += 1.5; break;
+      case 'past_tense':        errorWeight += 1.5; break;
+      case 'plural':            errorWeight += 1.5; break;
+      case 'omission':          errorWeight += 1.25; break;
+      case 'apostrophe':        errorWeight += 1.0; break;
+      case 'word_usage':        errorWeight += 1.0; break;
+      default:                  errorWeight += 1.0;
     }
   }
 
@@ -440,7 +446,7 @@ export function calculateScoresWithNorm(e: EvidenceData, grade: string): Scores 
   return scores;
 }
 
-// ─── Probability engine (3-level: LOW / MODERATE / HIGH) ──────────────────────
+// ─── Probability engine (3-level DSM-5 severity: MILD / MODERATE / SEVERE) ───
 export function calculateProbability(
   scores: Scores,
   rtiImprovement: boolean,
@@ -466,45 +472,7 @@ export function calculateProbability(
     (scores.lineQuality <= 60 ? 1 : 0) +
     (scores.spatialOrganisation <= 60 ? 1 : 0);
 
-  // 1. Response to Intervention (RTI):
-  // When a student has documented intervention in place and is showing positive progress,
-  // formal diagnosis is deferred. Clinical probability is classified as MODERATE.
-  if (rtiImprovement) {
-    if (scores.grammar < 20 || (spelling <= 20 && severeFluency && visualImpairedCount >= 3)) {
-      return 'HIGH';
-    }
-    return 'MODERATE';
-  }
-
-  // 2. HIGH: Severe grammar impairment (< 20)
-  if (scores.grammar < 20) return 'HIGH';
-
-  // 3. HIGH: Severe spelling + slow speed + multiple visual impairments
-  if (spelling <= 30 && slowForGrade && visualImpairedCount >= 2) {
-    return 'HIGH';
-  }
-
-  // 4. HIGH: Severe fluency + multiple visual impairments
-  if (severeFluency && visualImpairedCount >= 2) {
-    return 'HIGH';
-  }
-
-  // 5. HIGH: Severe fluency + low spelling
-  if (severeFluency && spelling <= 40) {
-    return 'HIGH';
-  }
-
-  // 6. MODERATE: Severe fluency alone (isolated speed restriction)
-  if (severeFluency) {
-    return 'MODERATE';
-  }
-
-  // 7. MODERATE: Spelling below grade + slow speed
-  if (spelling < 70 && slowForGrade) {
-    return 'MODERATE';
-  }
-
-  // Count independent impaired domains (score < 60 OR visual impairment >= 1)
+  // Count independent impaired domains (score < 60, or <= 60 for visual/speed)
   const impaired = [
     scores.spelling < 60,
     scores.grammar < 60,
@@ -514,9 +482,39 @@ export function calculateProbability(
     speedAssessed && scores.writingSpeed <= 60
   ].filter(Boolean).length;
 
-  if (impaired >= 3) return 'HIGH';
-  if (impaired >= 1 || slowForGrade) return 'MODERATE';
-  return 'LOW';
+  // Determine base DSM-5 severity level (Mild / Moderate / Severe)
+  let severity: 'MILD' | 'MODERATE' | 'SEVERE' = 'MILD';
+
+  if (
+    scores.grammar < 20 ||
+    (spelling <= 30 && slowForGrade && visualImpairedCount >= 2) ||
+    (severeFluency && visualImpairedCount >= 2) ||
+    (severeFluency && spelling <= 40) ||
+    impaired >= 3
+  ) {
+    severity = 'SEVERE';
+  } else if (
+    severeFluency ||
+    (spelling < 70 && slowForGrade) ||
+    impaired >= 2
+  ) {
+    severity = 'MODERATE';
+  } else {
+    // 0 or 1 isolated domain impaired, or borderline writing speed (50-99% of norm min)
+    severity = 'MILD';
+  }
+
+  // Response to Intervention (RTI) rule (DSM-5 Criterion A):
+  // When a student has documented intervention in place and is showing positive progress,
+  // formal diagnosis is deferred and severity is capped at MODERATE (unless extreme collapse).
+  if (rtiImprovement && severity === 'SEVERE') {
+    if (scores.grammar < 20 || (spelling <= 20 && severeFluency && visualImpairedCount >= 3)) {
+      return 'SEVERE';
+    }
+    return 'MODERATE';
+  }
+
+  return severity;
 }
 
 // ─── Actionable strategies library ───────────────────────────────────────────

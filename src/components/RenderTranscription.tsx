@@ -74,9 +74,9 @@ function processTokens(text: string, highlightMap?: HighlightMap): Token[] {
         .replace(/\]$/, '')
         .trim();
 
-      if (content.toLowerCase() === 'unreadable' || content.toLowerCase() === '[cancelled: unreadable]') {
+      if (['unreadable', '[cancelled: unreadable]', 'illegible', '[cancelled: illegible]'].includes(content.toLowerCase())) {
         tokens.push({
-          text: '[CANCELLED: unreadable]',
+          text: '[CANCELLED: illegible]',
           type: 'cancelled'
         });
       } else {
@@ -171,7 +171,7 @@ function processTokens(text: string, highlightMap?: HighlightMap): Token[] {
       let target = singleWordErrors.get(`${wt.norm}#${wt.occ}`);
       if (!target) target = singleWordErrors.get(`${wt.spellNorm}#${wt.spellOcc}`);
       if (!target && (redWords.includes(wt.spellNorm) || redWords.includes(wt.norm))) {
-        target = singleWordErrors.get(`${wt.spellNorm}#1`) || singleWordErrors.get(`${wt.norm}#1`) || { text: wt.spellNorm, kind: 'spelling' as const };
+        target = singleWordErrors.get(`${wt.spellNorm}#1`) || singleWordErrors.get(`${wt.norm}#1`) || { text: wt.spellNorm, occurrence: wt.spellOcc || 1, kind: 'spelling' as const };
       }
 
       if (!target && wt.spellNorm.includes('-')) {

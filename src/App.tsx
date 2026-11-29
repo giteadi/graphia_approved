@@ -54,9 +54,31 @@ import { motion, AnimatePresence } from 'motion/react';
 
 const getProbabilityDisplayLabel = (probabilityEstimate = '') => {
   const label = probabilityEstimate.toUpperCase();
-  if (label.includes('HIGH')) return 'HIGH';
+  if (label.includes('SEVERE') || label.includes('HIGH')) return 'SEVERE';
   if (label.includes('MODERATE')) return 'MODERATE';
-  return 'LOW';
+  return 'MILD';
+};
+
+const formatTitleCase = (value: string): string => {
+  return value
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+};
+
+const validateContactEmail = (email: string): string | null => {
+  const trimmed = email.trim();
+  if (!trimmed) return null; // optional unless entered
+  if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+    return 'Please enter a valid Contact Email address (e.g. name@domain.com).';
+  }
+  const tld = trimmed.split('.').pop()?.toLowerCase() || '';
+  const commonTldTypos = new Set(['con', 'cmo', 'cm', 'orgg', 'nett', 'coom', 'gamil', 'yaho']);
+  const domainPart = trimmed.split('@')[1]?.toLowerCase() || '';
+  if (commonTldTypos.has(tld) || /\.(?:con|cmo|orgg|nett)$/i.test(domainPart)) {
+    return `Contact Email "${trimmed}" appears to contain a domain typo (e.g. ".con" instead of ".com"). Please verify and fix it.`;
+  }
+  return null;
 };
 import ReactMarkdown from 'react-markdown';
 import { analyzeHandwriting, AnalysisResult, InterventionHistory, SpellingError } from './services/gemini';
@@ -670,7 +692,7 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
         ],
         dysgraphiaIndicators: ["Wildly varying letter sizes", "Frequent line drifting", "Heavy pencil pressure", "Extremely slow WPM output"],
         assessmentRecommendation: "A formal Psycho-Educational Assessment is highly recommended as previous classroom-level interventions have not resulted in progress.",
-        probabilityEstimate: "HIGH",
+        probabilityEstimate: "SEVERE",
         spellingScore: "35 (Needs Support - falls significantly below Grade 9 expectations)",
         academicDiscrepancy: "The student's writing fluency and spelling accuracy are at least two to three grade levels below expected grade placement.",
         horizontalAnalysis: "Inconsistent horizontal letter spacing.",
@@ -1429,6 +1451,37 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
       return;
     }
 
+    const emailValidationError = validateContactEmail(contactEmail);
+    if (emailValidationError) {
+      setError(emailValidationError);
+      return;
+    }
+
+    if (contactPhone.trim()) {
+      const digitsOnly = contactPhone.replace(/\D/g, '');
+      if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+        setError('Please enter a valid Contact Phone number (7–15 digits).');
+        return;
+      }
+    }
+
+    // Normalize and trim school/center/city/name formatting cleanly before report generation
+    const cleanStudentName = studentName ? formatTitleCase(studentName) : '';
+    const cleanSchoolName = schoolName ? formatTitleCase(schoolName) : '';
+    const cleanCityName = cityName ? formatTitleCase(cityName) : '';
+    const cleanCountryName = countryName ? formatTitleCase(countryName) : '';
+    const cleanUploadedBy = uploadedBy ? formatTitleCase(uploadedBy) : '';
+    const cleanEmail = contactEmail.trim();
+    const cleanPhone = contactPhone.trim();
+
+    if (cleanStudentName !== studentName) setStudentName(cleanStudentName);
+    if (cleanSchoolName !== schoolName) setSchoolName(cleanSchoolName);
+    if (cleanCityName !== cityName) setCityName(cleanCityName);
+    if (cleanCountryName !== countryName) setCountryName(cleanCountryName);
+    if (cleanUploadedBy !== uploadedBy) setUploadedBy(cleanUploadedBy);
+    if (cleanEmail !== contactEmail) setContactEmail(cleanEmail);
+    if (cleanPhone !== contactPhone) setContactPhone(cleanPhone);
+
     const authToken = localStorage.getItem('token');
     if (!authToken) {
       setError("Please log in to your account before starting the assessment.");
@@ -1440,14 +1493,14 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
     const userInfo = JSON.parse(localStorage.getItem('user') || '{}');
     const userId = userInfo.id || user?.id || 1;
     const reportData = {
-      studentName,
+      studentName: cleanStudentName,
       grade,
       age: chronologicalAge,
-      contactEmail,
-      contactPhone,
-      schoolName,
-      cityName,
-      countryName,
+      contactEmail: cleanEmail,
+      contactPhone: cleanPhone,
+      schoolName: cleanSchoolName,
+      cityName: cleanCityName,
+      countryName: cleanCountryName,
       description: 'GraphiaCheck Report Generation Fee'
     };
 
@@ -2981,6 +3034,7 @@ ${result.report}
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
+                    onBlur={(e) => setStudentName(formatTitleCase(e.target.value))}
                     placeholder="Full Name"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -2993,6 +3047,7 @@ ${result.report}
                     type="text"
                     value={schoolName}
                     onChange={(e) => setSchoolName(e.target.value)}
+                    onBlur={(e) => setSchoolName(formatTitleCase(e.target.value))}
                     placeholder="School"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3008,6 +3063,7 @@ ${result.report}
                     type="text"
                     value={uploadedBy}
                     onChange={(e) => setUploadedBy(e.target.value)}
+                    onBlur={(e) => setUploadedBy(formatTitleCase(e.target.value))}
                     placeholder="Name of Person or Institution"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3023,6 +3079,7 @@ ${result.report}
                     type="email"
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
+                    onBlur={(e) => setContactEmail(e.target.value.trim())}
                     placeholder="email@example.com"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3035,6 +3092,7 @@ ${result.report}
                     type="tel"
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
+                    onBlur={(e) => setContactPhone(e.target.value.trim())}
                     placeholder="+1 (555) 000-0000"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3050,6 +3108,7 @@ ${result.report}
                     type="text"
                     value={cityName}
                     onChange={(e) => setCityName(e.target.value)}
+                    onBlur={(e) => setCityName(formatTitleCase(e.target.value))}
                     placeholder="City"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3062,6 +3121,7 @@ ${result.report}
                     type="text"
                     value={countryName}
                     onChange={(e) => setCountryName(e.target.value)}
+                    onBlur={(e) => setCountryName(formatTitleCase(e.target.value))}
                     placeholder="Country"
                     className="w-full border border-[#141414] p-2 bg-transparent font-mono text-sm focus:outline-none focus:bg-[#141414] focus:text-[#E4E3E0] transition-colors"
                   />
@@ -3864,8 +3924,8 @@ ${result.report}
                               {result.summary.assessmentRecommendation || (
                                 (interventionTried && interventionImproved === 'yes')
                                   ? "Continued monitoring and support are recommended. Because the student has shown positive improvement with current interventions, a formal psycho-educational evaluation is not recommended at this time."
-                                  : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'LOW'
-                                      ? "Handwriting and written expression are generally within expected grade parameters. Continued classroom monitoring is recommended."
+                                  : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                      ? "Handwriting and written expression are generally within expected grade parameters or show only mild isolated variance. Continued classroom monitoring is recommended."
                                       : "Based on the evidence, a formal psycho-educational assessment is recommended.")
                               )}
                             </p>
@@ -3937,26 +3997,44 @@ ${result.report}
                                   sub: "Structure, agreement, syntax",
                                   score: result.summary.scores.grammar ?? 85,
                                   comment: result.summary.languageSkills.grammar || "Uses complex sentence structures appropriate for high school with solid foundational syntax.",
-                                  issues: (result.summary.grammarMistakes || []).map((g: any) =>
-                                    g.reason
+                                  issues: (result.summary.grammarMistakes || []).map((g: any) => {
+                                    const typeLabelMap: Record<string, string> = {
+                                      verb_construction: 'Extra / auxiliary verb construction',
+                                      extra_verb: 'Extra / auxiliary verb construction',
+                                      agreement: 'Subject-verb agreement',
+                                      apostrophe: 'Apostrophe / possessive error',
+                                      omission: 'Omitted letter / word',
+                                      word_usage: 'Word usage',
+                                      past_tense: 'Verb tense error',
+                                      plural: 'Wrong plural',
+                                      syntax: 'Syntax error',
+                                    };
+                                    if (g.type && typeLabelMap[g.type]) {
+                                      // Prefer specific reason unless it conflicts with type (e.g. disagreement for verb_construction)
+                                      const useReason = g.reason && !(
+                                        (g.type === 'verb_construction' || g.type === 'extra_verb') &&
+                                        /disagreement|agreement/i.test(g.reason)
+                                      );
+                                      const labelText = useReason
+                                        ? g.reason.charAt(0).toUpperCase() + g.reason.slice(1)
+                                        : typeLabelMap[g.type];
+                                      return `${labelText} — wrote "${g.example}"`;
+                                    }
+                                    return g.reason
                                       ? `${g.reason.charAt(0).toUpperCase() + g.reason.slice(1)} — wrote "${g.example}"`
-                                      : g.type === 'agreement'
-                                      ? `Subject-verb mismatch — wrote "${g.example}"`
-                                      : g.type === 'syntax'
-                                      ? `Verb construction / syntax error — wrote "${g.example}"`
-                                      : g.type === 'plural'
-                                      ? `Wrong plural — wrote "${g.example}"`
-                                      : `Grammar issue — "${g.example}"`
-                                  ),
+                                      : `Grammar issue — "${g.example}"`;
+                                  }),
                                 },
                                 {
                                   label: "Past Tense Usage",
                                   sub: "Regular and irregular past verbs",
                                   score: result.summary.scores.pastTenseUsage ?? 95,
                                   comment: result.summary.languageSkills.pastTenseUsage || "Consistently correct use of verbs in context, especially conditional phrases.",
-                                  issues: (result.summary.grammarMistakes || [])
-                                    .filter((g: any) => g.type === 'syntax')
-                                    .map((g: any) => `Past tense not applied correctly — wrote "${g.example}"`),
+                                  issues: (result.summary.scores.pastTenseUsage ?? 100) < 100
+                                    ? (result.summary.grammarMistakes || [])
+                                        .filter((g: any) => g.type === 'past_tense' || /\bpast\s*tense\b/i.test(g.reason || ''))
+                                        .map((g: any) => `Past tense error — wrote "${g.example}"`)
+                                    : [],
                                 },
                               ].map((row, idx) => (
                                 <tr key={idx} className="border-b border-gray-300">
@@ -4008,10 +4086,13 @@ ${result.report}
                           </h3>
                           {result.summary.spellingErrors && result.summary.spellingErrors.length > 0 ? (
                             <div className="grid grid-cols-2 gap-2.5">
-                              {result.summary.spellingErrors.slice(0, 4).map((err, i) => (
+                              {result.summary.spellingErrors.map((err, i) => (
                                 <div key={i} className="border border-gray-300 rounded-md p-2 flex items-center justify-between text-[8pt] bg-white shadow-xs">
                                   <div className="font-semibold text-gray-800 font-mono">
                                     <span className="text-red-600 font-bold">{err.written}</span>
+                                    {err.occurrenceCount && err.occurrenceCount > 1 && (
+                                      <span className="ml-1 text-[7pt] font-sans text-red-500 font-semibold">×{err.occurrenceCount}</span>
+                                    )}
                                     <span className="text-gray-400 mx-2 font-sans font-normal">→</span>
                                     <span className="text-gray-900 font-bold">{err.intended}</span>
                                   </div>
@@ -4065,10 +4146,10 @@ ${result.report}
                             {[
                               { label: "Letter Formation", val: result.summary.lineFormation || result.summary.mechanics || "Cursive and print hybrid with some letters poorly closed or inconsistently connected." },
                               { label: "Alignment", val: result.summary.alignment || "Writing mostly stays on the ruled lines with a stable baseline, though left and right margins show minor drifting." },
-                              { label: "Spatial Organisation", val: result.summary.horizontalAnalysis || result.summary.verticalAnalysis || "Text is organized reasonably well from top to bottom, though minor crowding occurs when ascenders and descenders touch between lines." },
+                              { label: "Spatial Organisation", val: result.summary.spatialOrganisationAnalysis || "Overall page layout progresses top-to-bottom with recognizable paragraph organization and usable whitespace." },
                               { label: "Writing Speed", val: result.summary.fluencyAnalysis || (isSpeedSlow ? `Slow/Labored. The student's output of approximately ${reportWpm} words per minute is below the expected ${normSpeedRange} WPM for a ${grade || '12th'} grader.` : `Within Expected Range. The student's output of approximately ${reportWpm} words per minute meets the expected ${normSpeedRange} WPM norm for a ${grade || '12th'} grader.`) },
-                              { label: "Horizontal Spatial", val: result.summary.horizontalAnalysis || "Writing moves steadily across the page from left to right without significant crowding at the margins." },
-                              { label: "Vertical Spatial", val: result.summary.verticalAnalysis || "Text is organized reasonably well from top to bottom, though minor crowding occurs when ascenders and descenders touch between lines." },
+                              { label: "Horizontal Spatial", val: result.summary.horizontalAnalysis || "Lateral margins and inter-word horizontal spacing remain functional across lines." },
+                              { label: "Vertical Spatial", val: result.summary.verticalAnalysis || "Vertical line-to-line spacing provides adequate separation for ascenders and descenders with minor overlap where lines meet." },
                               { label: "Line Quality", val: result.summary.lineQuality || "Firm pressure with fluid execution." }
                             ].map((mechanic, i) => (
                               <li key={i} className="flex gap-2 items-start list-none pl-0">
@@ -4120,7 +4201,7 @@ ${result.report}
 
                           <div className="mt-2 text-[8pt] text-gray-800 leading-relaxed space-y-1">
                             <p>
-                              {(result.summary.wordCount ?? 0)} words / {timeTaken || 15} minutes = {reportWpm > 0 ? reportWpm : 0} WPM. {isSpeedSlow ? 'The physical act of writing is taking up substantial mental energy, impacting overall automaticity.' : 'The student demonstrates consistent writing automaticity within grade expectations.'}
+                              {(result.summary.wordCount ?? 0)} words / {timeTaken || 15} minutes = {reportWpm > 0 ? reportWpm : 0} WPM. {isSpeedSlow ? 'Writing production speed falls below the grade-level norm, which may indicate effortful handwriting execution or reduced fluency.' : 'Writing production speed falls within expected grade-level fluency norms.'}
                             </p>
                             <p>
                               Qualitative assessment: {isSpeedSlow ? (
@@ -4146,25 +4227,25 @@ ${result.report}
                                 {result.summary.assessmentRecommendation || (
                                   (interventionTried && interventionImproved === 'yes')
                                     ? "Continued monitoring and support are recommended. Because the student has shown positive improvement with current interventions, a formal psycho-educational evaluation is not recommended at this time."
-                                    : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'LOW'
-                                        ? "Handwriting and written expression are generally within expected grade parameters. Continued classroom monitoring is recommended."
+                                    : (getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MILD'
+                                        ? "Handwriting and written expression are generally within expected grade parameters or show only mild isolated variance. Continued classroom monitoring is recommended."
                                         : "Based on the evidence, a formal psycho-educational assessment is recommended.")
                                 )}
                               </div>
                             </div>
 
                             <div className={`border rounded-md overflow-hidden shadow-xs ${
-                              getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'HIGH'
+                              getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'SEVERE'
                                 ? 'border-red-300'
                                 : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MODERATE'
-                                ? 'border-red-300'
+                                ? 'border-amber-300'
                                 : 'border-emerald-300'
                             }`}>
                               <div className={`text-white px-3 py-1 font-bold uppercase tracking-wider text-[7.5pt] ${
-                                getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'HIGH'
+                                getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'SEVERE'
                                   ? 'bg-[#DC2626]'
                                   : getProbabilityDisplayLabel(result.summary.probabilityEstimate) === 'MODERATE'
-                                  ? 'bg-[#DC2626]'
+                                  ? 'bg-amber-600'
                                   : 'bg-emerald-600'
                               }`}>
                                 PROBABILITY ESTIMATE: {getProbabilityDisplayLabel(result.summary.probabilityEstimate)}

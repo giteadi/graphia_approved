@@ -427,9 +427,10 @@ export async function exportReportAsWord(options: ExportWordOptions): Promise<vo
             ],
           }),
           ...(result.summary.spellingErrors || []).map(err => {
+            const countSuffix = (err as any).occurrenceCount && (err as any).occurrenceCount > 1 ? ` ×${(err as any).occurrenceCount}` : '';
             return new Paragraph({
               children: [
-                new TextRun({ text: `${err.written} (${err.intended}) - ${err.gradeLevel}`, font: 'Times New Roman', size: 22 }),
+                new TextRun({ text: `${err.written}${countSuffix} (${err.intended}) - ${err.gradeLevel}`, font: 'Times New Roman', size: 22 }),
               ],
             });
           }),

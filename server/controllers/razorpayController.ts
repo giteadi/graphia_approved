@@ -192,7 +192,7 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
 
     // Check if report data contains high probability
     const probability = report_data?.probability || 'Unknown';
-    const isHighProbability = probability.toLowerCase().includes('high');
+    const isHighProbability = probability.toLowerCase().includes('severe') || probability.toLowerCase().includes('high');
 
     // Combine email and phone for contact_info (reuse variables from above)
     const contactInfo = contactPhone ? `${contactEmail || ''} | ${contactPhone}` : contactEmail;
@@ -286,7 +286,7 @@ export async function updateReportData(req: Request, res: Response): Promise<voi
        WHERE id = ?`,
       [
         safeProbability,
-        safeProbability.toLowerCase().includes('high') ? 1 : 0,
+        (safeProbability.toLowerCase().includes('severe') || safeProbability.toLowerCase().includes('high')) ? 1 : 0,
         reportText,
         latest.id
       ]

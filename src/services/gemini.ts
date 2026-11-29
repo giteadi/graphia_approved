@@ -6,6 +6,8 @@ export interface SpellingError {
   intended: string;
   gradeLevel: string;
   occurrence: number;
+  occurrenceCount?: number;
+  variants?: string[];
 }
 
 export interface AnalysisResult {
@@ -18,7 +20,7 @@ export interface AnalysisResult {
     lineFormation: string;
     mechanics: string;
     spellingErrors: SpellingError[];
-    grammarMistakes?: Array<{ type: 'agreement' | 'plural' | 'syntax' | 'other'; example: string }>;
+    grammarMistakes?: Array<{ type: 'agreement' | 'verb_construction' | 'extra_verb' | 'apostrophe' | 'omission' | 'word_usage' | 'past_tense' | 'plural' | 'syntax' | 'other'; example: string; reason?: string; errorWord?: string }>;
     uncertainWords?: Array<{ word: string; confidence: number; possibleAlternatives: string[] }>;
     highlightMap?: {
       redWords: string[];
@@ -30,6 +32,7 @@ export interface AnalysisResult {
     probabilityEstimate: string;
     spellingScore: string;
     academicDiscrepancy: string;
+    spatialOrganisationAnalysis?: string;
     horizontalAnalysis: string;
     verticalAnalysis: string;
     wordCount: number;

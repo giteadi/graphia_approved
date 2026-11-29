@@ -348,13 +348,13 @@ export default function AdminPanel() {
 
   const getProbabilityColor = useCallback((probability: string) => {
     const prob = probability?.toLowerCase() || '';
-    if (prob.includes('very') || prob.includes('important')) {
+    if (prob.includes('very') || prob.includes('important') || prob.includes('severe')) {
       return 'bg-red-100 text-red-800';
     } else if (prob.includes('high')) {
       return 'bg-orange-100 text-orange-800';
     } else if (prob.includes('moderate')) {
       return 'bg-yellow-100 text-yellow-800';
-    } else if (prob.includes('low')) {
+    } else if (prob.includes('low') || prob.includes('mild')) {
       return 'bg-green-100 text-green-800';
     }
     return 'bg-gray-100 text-gray-800';
@@ -726,7 +726,7 @@ export default function AdminPanel() {
           <div className="bg-white rounded-lg shadow-sm overflow-hidden">
             <div className="p-6 border-b border-gray-200">
               <h2 className="text-lg font-bold text-gray-900">High Probability Reports - Follow-up Required</h2>
-              <p className="text-sm text-gray-600 mt-1">Users with HIGH dysgraphia probability who need clinical follow-up</p>
+              <p className="text-sm text-gray-600 mt-1">Users with SEVERE / HIGH dysgraphia probability who need clinical follow-up</p>
             </div>
             
             {/* Bulk actions bar */}

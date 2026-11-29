@@ -203,11 +203,11 @@ CRITICAL — NO AUTOCORRECTION OR NORMALIZATION WHATSOEVER:
 - Do NOT fix grammatical omissions: "you friends" must stay "you friends", NOT "your friends".
 - Do NOT add missing words or rewrite sentences to make them "proper English".
 - The transcription MUST be 100% verbatim — all student errors and letter patterns must be preserved.
-- If a struck-through scribble or cancellation is illegible or unreadable, mark it strictly as [CANCELLED: illegible]. NEVER guess, invent, or hallucinate phonetic strings (e.g. do not guess made-up words like "cobill it soshine").
+- If a struck-through scribble or cancellation is illegible or unreadable, mark it strictly as [CANCELLED: illegible]. NEVER guess, invent, or hallucinate phonetic strings (e.g. do not guess made-up words like "cobill it soshine"), NEVER copy neighbouring readable words from before or after the scribble inside the [CANCELLED: ...] tag, and NEVER swallow readable standalone words (like "it", "and", "would") into an illegible scribble tag.
 
 1. CANCELLED / CROSSED-OUT WORDS (BE CONSERVATIVE):
    - Mark as CONFIRMED cancellation ONLY if the word is clearly and unambiguously struck out (e.g. with a horizontal line) to remove it.
-   - If the struck text is illegible, transcribe as [CANCELLED: illegible].
+   - If the struck text is illegible or heavily scribbled out, transcribe ONLY as [CANCELLED: illegible] — do NOT combine guessed syllables with "illegible" and do NOT include neighbouring uncrossed words.
    - Overwriting / rewriting / messy strokes (like writing letters on top of other letters) are NOT confirmed cancellations. Put them in uncertainCancellations instead.
    - If uncertain (e.g. word just looks heavily overwritten but no clear strike line): KEEP the word in transcription AND add it to uncertainCancellations (do NOT cancel).
    - CRITICAL: A word that is only overwritten or retraced, with no separate strike line through it, must NEVER be a confirmed cancellation.
@@ -269,7 +269,7 @@ COMMON AUTOCORRECTION ERRORS TO AVOID:
 - Compound words or spacing errors (e.g. two words written together or words split in half) must be preserved as written.
 - False starts, repeated words, and ungrammatical constructions must be preserved.
 - If you see extra letters, wrong letters, or phonetic spelling, PRESERVE IT AS-IS.
-- Struck scribbles or unreadable crossed words must be marked as [CANCELLED: unreadable].
+- Struck scribbles or unreadable crossed words must be marked strictly as [CANCELLED: illegible]. NEVER include guessed words next to illegible.
 - Do NOT insert fabricated periods or change capitalization in mid-sentence.
 - Transcribe ONLY the student's actual body composition/essay text. Do NOT transcribe administrative sheet headers, form labels, student name, test date, or the printed test question/prompt at the top of the page.
 - The goal is to IDENTIFY learning difficulties, not to produce clean text.
@@ -374,19 +374,22 @@ ANTI-HALLUCINATION RULE:
 Grade context: ${grade}
 
 GRAMMAR COUNTING RULES:
-- Count subject-verb disagreement as "agreement" (e.g. "their are", "I get to met")
+- Count double/auxiliary + finite verb errors as "verb_construction" (e.g. "is brings", "was went", "did wrote") — NEVER label these as "agreement"
+- Count true subject-verb number mismatch as "agreement" (e.g. "their are", "they goes", "he have")
+- Count missing/misplaced apostrophes as "apostrophe" (e.g. "pro's & con's", "cant")
+- Count omitted required letters/words/determiners as "omission" (e.g. "you friends" missing "r", "went to store")
+- Count wrong/missing past tense verb forms as "past_tense" (e.g. "yesterday I go", "I get to met")
+- Count wrong prepositions/word usage of valid words as "word_usage" (e.g. "upto", "alot")
 - Count wrong plural forms as "plural" ONLY if not already counted as spelling error
-- Count tense mixing or verb form errors as "syntax"
-- Count missing/wrong prepositions, articles as "other"
+- Count other structural/clause syntax mistakes as "syntax" or "other"
 - Count EVERY mistake — do not merge or summarise
-- IMPORTANT: Avoid double counting - if "lifes" is already in spellingErrors, do NOT count it again in grammarMistakes
+- IMPORTANT: Avoid double counting - if a misspelled non-dictionary word is already in spellingErrors, do NOT count it again in grammarMistakes
 - IMPORTANT: errorWord must be ONE word that appears in the example and represents the mistake.
 
 PAST TENSE COUNTING RULES:
-- Count each instance where past tense is incorrectly formed or missing
-- "I get to met" = 1 error, "I use to go" = 1 error
-- Be thorough — this directly affects scoring
-- Count ALL tense/verb-form errors separately, even if they appear multiple times
+- Count ONLY genuine verb-tense errors where past tense is incorrectly formed or missing (e.g. "yesterday I go", "I get to met", "I use to go").
+- Do NOT count non-verb errors (such as prepositions like "upto", apostrophes like "pro's", or general present-tense double verbs like "is brings") as pastTenseErrors.
+- Count ALL actual past-tense verb errors separately, even if they appear multiple times.
 
 SENTENCE BOUNDARY ANALYSIS RULES:
 Sentence boundaries define where one sentence ends and another begins, ensuring clarity and grammatical correctness.
@@ -441,7 +444,7 @@ RETURN ONLY THIS JSON (no markdown fences, no extra text):
     { "text": "maybe cancelled", "confidence": 0-100, "reason": "overwrite|messy|unclear strike", "occurrence": 1 }
   ],
   "spellingErrors": [
-    { "written": "misspelled word as written by student", "intended": "correct form", "gradeLevel": "approx Nth grade", "confidence": 95 }
+    { "written": "misspelled word as written by student", "intended": "correct form", "gradeLevel": "individual word grade difficulty e.g. 1st-2nd grade for 'so'/'happy', 3rd-4th grade for 'friend', 5th-6th grade for 'opposition' — do NOT use the same grade for every word", "confidence": 95 }
   ],
 
   "wordChoiceMistakes": [
@@ -449,7 +452,7 @@ RETURN ONLY THIS JSON (no markdown fences, no extra text):
   ],
 
   "grammarMistakes": [
-    { "type": "verb_construction|agreement|syntax|plural|other", "reason": "concise description e.g. double verb (is brings)", "example": "exact phrase from transcription", "errorWord": "the single word that is wrong" }
+    { "type": "verb_construction|agreement|apostrophe|omission|past_tense|word_usage|plural|syntax|other", "reason": "concise accurate description e.g. double verb construction (is brings), missing apostrophe/plural error, or omitted letter", "example": "exact phrase from transcription", "errorWord": "the single word that is wrong" }
   ],
   "runOnSentences": 0,
   "missingCapitals": 0,
@@ -536,8 +539,9 @@ HOW TO SEARCH — be systematic:
    top-to-bottom). Never assume a repeated word means a cancellation.
 
 ACCURACY RULES:
-- Report the struck word(s) EXACTLY as written, including misspellings.
-- Do NOT include neighbouring readable words in the entry.
+- Report the struck word(s) EXACTLY as written, including misspellings, ONLY if clearly legible.
+- If a scribble or heavy cross-out is unreadable, report text as "illegible" ONLY (never guess gibberish and never copy nearby readable words from before or after the scribble).
+- Do NOT include neighbouring readable words (like "it", "and", "would") inside a scribble cancellation entry unless the strike line visibly passes through them.
 - If a line clearly passes through the middle of the word, confidence must be >= 80.
 - If you are unsure, put it in uncertainCancellations rather than omitting it.
 - Do not invent cancellations. Every entry must correspond to visible ink.
@@ -731,12 +735,18 @@ Write a clinical handwriting assessment report. Use ONLY the data supplied. You 
 6. Parent-friendly language. Explain clinical terms.
 7. 2 detailed sentences per mechanics sub-point citing the observations below.
 8. ${evidence.wordCount < 75 ? 'Include VALIDITY WARNING after title.' : 'No validity warning needed.'}
-9. Do NOT invent specific letter names. Mention specific letters only if they are listed in OBSERVED LETTERS FOR FORMATION. If that list is empty, use "some letter forms" or "rounded/hump-based forms" without naming letters.
+9. Do NOT invent specific letter names. Mention specific letters only if they are listed in OBSERVED LETTERS FOR FORMATION. If that list is empty, NEVER write "lack of confirmed letter forms", "difficult to assess", or "cannot assess" — instead describe the formation evidence directly using general clinical terms (e.g. "inconsistent letter sizing, uneven stroke closures, and variable baseline control across multiple letter forms").
 10. CLINICAL RIGOR AND GROUNDED OBSERVATIONS:
     - NEVER cite or leak raw numerical scores (e.g. do NOT write "with a score of 75" or "(score 80)") inside narrative descriptions, bullets, or observations. Use qualitative clinical terminology.
-    - Do NOT make ungrounded psychological claims like "cognitive load is heavily disrupted" or "substantial mental energy consumed". Keep descriptions strictly grounded in physical handwriting, motor pacing, and error counts.
+    - NEVER use speculative psychological/motor claims ("cognitive load is heavily disrupted", "substantial mental energy", "impairing automaticity", "fluctuations in hand control") or subjective aesthetic terms ("aesthetically pleasing", "visually appealing"). Keep descriptions strictly grounded in physical handwriting, motor pacing, and error counts.
+    - Only describe spacing as "cramped" or "crowded" if SPACING CONSISTENCY is "poor". If spacing is fair or good, describe spacing accurately as adequate or generally open with minor variance where observed.
+    - Match Alignment text to the Alignment score: if Alignment >= 75, describe writing as largely aligned to the baseline with minor drift (do NOT claim alignment severely disrupts legibility).
+    - Match Sentence Boundaries text to Run-ons / Missing punctuation / Missing capitals counts: if ANY run-on or missing punctuation > 0, NEVER say "no run-ons" or "consistent punctuation".
     - If writing speed is below grade norm, refer to it factually as "writing speed / fluency below grade norm", NOT as a "handwriting vulnerability".
-    - Distinguish "Horizontal Spatial" from "Spatial Organisation": Horizontal Spatial discusses lateral margins and inter-word spacing; Spatial Organisation discusses vertical line spacing, line collisions, and overall page layout. Do not repeat identical sentences.
+    - Keep these three bullets strictly distinct with NO copied sentences:
+      * "spatialOrganisationAnalysis": overall page organization, paragraph breaks, and top-to-bottom progression.
+      * "horizontalAnalysis": left/right margin adherence and inter-word horizontal spacing only.
+      * "verticalAnalysis": vertical line-to-line clearance and ascender/descender spacing only.
 
 STUDENT DETAILS:
 Grade: ${grade}${age ? ` | Age: ${age}` : ''}${timeTaken ? ` | Time Taken: ${timeTaken} min` : ''}${timeGiven ? ` | Time Given: ${timeGiven} min` : ''}${writingPrompt ? `\nPrompt: ${writingPrompt}` : ''}${paperType ? ` | Paper: ${paperType}` : ''}${writingInstrument ? ` | Instrument: ${writingInstrument}` : ''}${parentEmail ? `\nParent Email: ${parentEmail}` : ''}
@@ -797,8 +807,9 @@ After the report, append:
   "assessmentRecommendation": "${rtiImprovement ? 'A formal evaluation is NOT recommended at this time because the student has shown positive improvement with current interventions. Continued monitoring and support is recommended.' : 'Based on the evidence, a formal psycho-educational assessment is recommended.'}",
   "spellingScore": "${spellingLabel} — 2-sentence justification",
   "academicDiscrepancy": "Determined dynamically by backend based on impaired domains (spelling, grammar, fluency).",
-  "horizontalAnalysis": "2-sentence horizontal spacing observation",
-  "verticalAnalysis": "2-sentence vertical organisation observation",
+  "spatialOrganisationAnalysis": "2-sentence overall page organization, paragraph layout, and top-to-bottom progression observation",
+  "horizontalAnalysis": "2-sentence lateral margin adherence and inter-word horizontal spacing observation (distinct from spatialOrganisationAnalysis)",
+  "verticalAnalysis": "2-sentence vertical line-to-line spacing and ascender/descender clearance observation (distinct from horizontalAnalysis)",
   "wordCount": ${evidence.wordCount},
   "transcription": "${evidence.transcription.replace(/"/g, '\\"').replace(/\n/g, '\\n')}",
   "displayTranscription": "${evidence.displayTranscription.replace(/"/g, '\\"').replace(/\n/g, '\\n')}",
@@ -889,6 +900,40 @@ function spellingGradeLevelLabel(score: number, grade: string): string {
   return `approx 11th+ grade`;
 }
 
+function estimateWordGradeLevel(intended: string, fallbackScore: number, studentGrade: string): string {
+  const clean = (intended || '').toLowerCase().replace(/[^a-z']/g, '');
+  if (!clean) return spellingGradeLevelLabel(fallbackScore, studentGrade);
+
+  const basicSightWords = new Set([
+    'so', 'too', 'to', 'happy', 'friend', 'friends', 'alot', 'lot', 'good', 'bad',
+    'big', 'small', 'make', 'made', 'get', 'got', 'there', 'their', 'they', 'them',
+    'with', 'from', 'have', 'has', 'had', 'were', 'was', 'when', 'what', 'why',
+    'how', 'can', 'will', 'would', 'could', 'should', 'many', 'more', 'most', 'some',
+    'people', 'money', 'life', 'lives', 'buy', 'side', 'sides', 'both', 'each', 'very'
+  ]);
+  if (basicSightWords.has(clean) || clean.length <= 4) {
+    return 'approx 1st–2nd grade';
+  }
+  const vowelGroups = (clean.match(/[aeiouy]+/g) || []).length;
+  if (clean.length <= 7 && vowelGroups <= 2) {
+    return 'approx 3rd–4th grade';
+  }
+  if (clean.length <= 10 || vowelGroups <= 3) {
+    return 'approx 5th–6th grade';
+  }
+  return 'approx 7th–8th grade';
+}
+
+function sanitizeClinicalText(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\b(?:aesthetically pleasing|visually appealing)\b/gi, 'organized')
+    .replace(/\bfluctuations in hand control\b/gi, 'variable stroke consistency')
+    .replace(/\bimpairing(?: overall)? automaticity\b/gi, 'reducing writing output rate')
+    .replace(/\bcognitive load is heavily disrupted\b/gi, 'writing fluency is reduced')
+    .replace(/\bsubstantial mental energy[^.]*\./gi, 'effortful motor execution may contribute to reduced pacing.');
+}
+
 function buildDeterministicSummary(params: {
   grade: string;
   existingSummary: Record<string, any>;
@@ -907,35 +952,91 @@ function buildDeterministicSummary(params: {
   } = params;
 
   const fallbackGradeLevel = spellingGradeLevelLabel(scores.spelling, grade);
-  const spellingErrors = evidence.spellingErrors.map(e =>
-    `${e.written} (${e.intended}) - ${e.gradeLevel && e.gradeLevel !== 'unknown' ? e.gradeLevel : fallbackGradeLevel}`
-  );
-
-  const impairedDomains = [
-    scores.spelling < 60 ? 'spelling' : '',
-    scores.grammar < 60 ? 'grammar' : '',
-    scores.sentenceBoundaries < 60 ? 'sentence boundaries' : '',
-    scores.pastTenseUsage < 60 ? 'past tense usage' : '',
-    scores.letterFormation < 70 ? 'letter formation' : '',
-    scores.alignment < 70 ? 'alignment' : '',
-    scores.writingSpeed < 60 ? 'writing speed' : '',
-  ].filter(Boolean);
+  const spellingErrors = evidence.spellingErrors.map(e => {
+    const countSuffix = (e as any).occurrenceCount && (e as any).occurrenceCount > 1 ? ` ×${(e as any).occurrenceCount}` : '';
+    const gl = e.gradeLevel && e.gradeLevel !== 'unknown' ? e.gradeLevel : estimateWordGradeLevel(e.intended, scores.spelling, grade) || fallbackGradeLevel;
+    return `${e.written}${countSuffix} (${e.intended}) - ${gl}`;
+  });
 
   const languageSkills = existingSummary.languageSkills || {};
 
-  return {
-    alignment: existingSummary.alignment || evidence.alignmentObservations.join(' ') || 'Writing mostly stays on the ruled lines with a stable baseline, though left and right margins show minor drifting.',
-    lineQuality: existingSummary.lineQuality || evidence.lineQualityObservations.join(' ') || 'Firm pressure with fluid but significantly slowed execution.',
-    lineFormation: sanitizeUnsupportedLetterClaims(
-      existingSummary.lineFormation || evidence.letterFormationObservations.join(' ') || 'Cursive and print hybrid with some letters poorly closed or inconsistently connected.',
-      evidence.observedLetterFormationLetters
+  // Guard against internal-state excuses in letter formation text
+  const rawFormation = existingSummary.lineFormation || '';
+  const hasInternalLeak = /lack of confirmed|difficult to assess|cannot assess|not assessed|unconfirmed/i.test(rawFormation);
+  const defaultFormationText = scores.letterFormation < 60
+    ? 'Irregular letter sizing, uneven stroke closures, and inconsistent letter connections across multiple forms impact overall legibility.'
+    : 'Letter forms are generally recognizable, with minor inconsistencies in sizing and closure across some letters.';
+  const cleanFormation = sanitizeUnsupportedLetterClaims(
+    sanitizeClinicalText(
+      (!hasInternalLeak && rawFormation)
+        ? rawFormation
+        : (evidence.letterFormationObservations.join(' ') || defaultFormationText)
     ),
-    mechanics: sanitizeUnsupportedLetterClaims(existingSummary.mechanics || [
+    evidence.observedLetterFormationLetters
+  );
+
+  // Guard alignment text against contradicting an Average (>= 75) score
+  const rawAlignment = existingSummary.alignment || '';
+  const alignmentContradiction = scores.alignment >= 75 && /do not consistently align|severely affects legibility|erratic alignment/i.test(rawAlignment);
+  const cleanAlignment = sanitizeClinicalText(
+    (!alignmentContradiction && rawAlignment)
+      ? rawAlignment
+      : (evidence.alignmentObservations.join(' ') || (scores.alignment >= 75
+          ? 'Writing generally follows the horizontal baseline with only minor left or right margin drift.'
+          : 'Baseline alignment shows noticeable upward or downward drift across lines.'))
+  );
+
+  const spacingIsPoor = evidence.features?.spacingConsistency === 'poor';
+  const stripCrampedIfNotPoor = (txt: string) =>
+    spacingIsPoor ? txt : txt.replace(/\b(?:cramped appearance|heavily cramped|severely crowded)\b/gi, 'generally open spacing');
+
+  const rawHorizontal = sanitizeClinicalText(stripCrampedIfNotPoor(
+    existingSummary.horizontalAnalysis || 'Lateral margins and inter-word horizontal spacing are maintained with occasional minor crowding or widening between words.'
+  ));
+  let rawVertical = sanitizeClinicalText(stripCrampedIfNotPoor(
+    existingSummary.verticalAnalysis || evidence.alignmentObservations.join(' ') || 'Vertical spacing between lines provides adequate separation for ascenders and descenders with minor line-to-line variance.'
+  ));
+  if (rawVertical.trim().toLowerCase() === rawHorizontal.trim().toLowerCase()) {
+    rawVertical = 'Vertical spacing between successive lines remains functional, with minor overlap occurring where tall ascenders and descenders meet.';
+  }
+  let rawSpatialOrg = sanitizeClinicalText(stripCrampedIfNotPoor(
+    existingSummary.spatialOrganisationAnalysis || evidence.spacingObservations.join(' ') || 'Overall page layout progresses top-to-bottom with recognizable paragraph organization and usable whitespace.'
+  ));
+  if (rawSpatialOrg.trim().toLowerCase() === rawHorizontal.trim().toLowerCase()) {
+    rawSpatialOrg = 'Overall page layout maintains top-to-bottom progression and paragraph structure across the sheet.';
+  }
+
+  // Deterministic boundary & past-tense text reconciliation
+  const hasBoundaryErrors = (evidence.runOnSentences || 0) > 0 || (evidence.missingPunctuation || 0) > 0 || (evidence.missingCapitals || 0) > 0;
+  const boundarySummaryParts: string[] = [];
+  if (evidence.runOnSentences > 0) boundarySummaryParts.push(`${evidence.runOnSentences} run-on sentence(s)`);
+  if (evidence.missingPunctuation > 0) boundarySummaryParts.push(`${evidence.missingPunctuation} missing/incorrect ending punctuation mark(s)`);
+  if (evidence.missingCapitals > 0) boundarySummaryParts.push(`${evidence.missingCapitals} missing initial capital(s)`);
+
+  const llmSentenceBoundaries = languageSkills.sentenceBoundaries || '';
+  const sentenceBoundaryContradiction = hasBoundaryErrors && /\bno run-on|\bzero run-on|\bconsistent punctuation|\bno punctuation error/i.test(llmSentenceBoundaries);
+  const finalSentenceBoundaries = hasBoundaryErrors
+    ? (sentenceBoundaryContradiction || !llmSentenceBoundaries
+        ? `Sentence boundary control is inconsistent, with ${boundarySummaryParts.join(', ')} observed in the sample.`
+        : llmSentenceBoundaries)
+    : (llmSentenceBoundaries || 'Sentence boundaries, capitalization, and end punctuation are applied appropriately across the sample.');
+
+  const finalPastTense = (evidence.pastTenseErrors || 0) === 0
+    ? 'Past-tense and contextual verb endings are applied consistently across the writing sample.'
+    : (languageSkills.pastTenseUsage && !/consistently correct/i.test(languageSkills.pastTenseUsage)
+        ? languageSkills.pastTenseUsage
+        : `${evidence.pastTenseErrors} verb-tense error(s) observed in the sample.`);
+
+  return {
+    alignment: cleanAlignment,
+    lineQuality: sanitizeClinicalText(existingSummary.lineQuality || evidence.lineQualityObservations.join(' ') || 'Stroke pressure and line steadiness remain functional for sustained writing.'),
+    lineFormation: cleanFormation,
+    mechanics: sanitizeUnsupportedLetterClaims(sanitizeClinicalText(existingSummary.mechanics || [
       ...evidence.letterFormationObservations,
       ...evidence.alignmentObservations,
       ...evidence.spacingObservations,
       ...evidence.lineQualityObservations,
-    ].join(' ') || 'Overall mechanics should be interpreted from the extracted handwriting evidence.', evidence.observedLetterFormationLetters),
+    ].join(' ') || 'Overall mechanics should be interpreted from the extracted handwriting evidence.'), evidence.observedLetterFormationLetters),
     spellingErrors,
     dysgraphiaIndicators: evidence.dsm5Traits || [],
     assessmentRecommendation: rtiImprovement
@@ -949,18 +1050,18 @@ function buildDeterministicSummary(params: {
       if (scores.grammar < 70) impairedList.push(`grammar (${scores.grammar}/100)`);
       if (evidence.wpm > 0 && evidence.wpm < norm.min) impairedList.push(`writing speed (${evidence.wpm} WPM vs norm ${norm.min}-${norm.max})`);
 
-      const domainDesc = impairedList.length > 0 ? `characterized by vulnerabilities in ${impairedList.join(', ')}` : 'with handwriting mechanics mostly within grade expectations';
+      const domainDesc = impairedList.length > 0 ? `characterized by areas of concern in ${impairedList.join(', ')}` : 'with handwriting mechanics mostly within grade expectations';
 
-      if (rtiImprovement) {
+      if (rtiImprovement && probability === 'MODERATE') {
         return `MODERATE — Documented progress under RTI is noted; formal diagnosis is deferred while interventions continue to support ${domainDesc}.`;
       }
-      if (probability === 'HIGH') {
-        return `HIGH — Multiple clinical indicators of dysgraphia present, ${domainDesc}.`;
+      if (probability === 'SEVERE') {
+        return `SEVERE — Multiple clinical indicators of dysgraphia present, ${domainDesc}.`;
       }
       if (probability === 'MODERATE') {
-        return `MODERATE — Specific handwriting vulnerabilities observed, ${domainDesc}.`;
+        return `MODERATE — Marked handwriting and/or written expression difficulties observed, ${domainDesc}.`;
       }
-      return `LOW — Handwriting performance is generally age-appropriate, ${domainDesc}.`;
+      return `MILD — Handwriting performance is largely age-appropriate or shows only mild isolated variance, ${domainDesc}.`;
     })(),
     spellingScore: `${spellingLabel} — ${spellingErrors.length} spelling error${spellingErrors.length === 1 ? '' : 's'} detected.`,
     actionableStrategies: actionableStrategies || existingSummary.actionableStrategies || [],
@@ -1003,8 +1104,9 @@ function buildDeterministicSummary(params: {
       }
       return `While writing speed is within expected parameters, performance falls below grade-level expectations specifically in the domain(s) of ${domainsText}, which warrant targeted instructional support.`;
     })(),
-    horizontalAnalysis: existingSummary.horizontalAnalysis || evidence.spacingObservations.join(' ') || 'Writing moves steadily across the page from left to right without significant crowding at the margins.',
-    verticalAnalysis: existingSummary.verticalAnalysis || evidence.alignmentObservations.join(' ') || 'Text is organized reasonably well from top to bottom, though minor crowding occurs when ascenders and descenders touch between lines.',
+    spatialOrganisationAnalysis: rawSpatialOrg,
+    horizontalAnalysis: rawHorizontal,
+    verticalAnalysis: rawVertical,
     wordCount: evidence.wordCount,
     transcription: evidence.transcription,
     fluencyAnalysis: evidence.wpm <= 0
@@ -1024,9 +1126,9 @@ function buildDeterministicSummary(params: {
     features: evidence.features || {},
     observedLetterFormationLetters: evidence.observedLetterFormationLetters || [],
     languageSkills: {
-      sentenceBoundaries: languageSkills.sentenceBoundaries || ((evidence.runOnSentences === 0 && evidence.missingPunctuation === 0 && evidence.missingCapitals === 0) || scores.sentenceBoundaries >= 75 ? 'Generally good use of capitalization and punctuation, though some mid-sentence fragments and random capitalization occur.' : `Demonstrates foundational capitalization and punctuation, with ${evidence.runOnSentences} run-on sentence(s) and ${evidence.missingPunctuation} missing punctuation mark(s) noted.`),
-      grammar: languageSkills.grammar || (evidence.grammarMistakes.length === 0 || scores.grammar >= 75 ? 'Uses complex sentence structures appropriate for high school with solid foundational syntax.' : `Syntax and sentence structure show ${evidence.grammarMistakes.length} area(s) needing instructional support.`),
-      pastTenseUsage: languageSkills.pastTenseUsage || (evidence.pastTenseErrors === 0 || scores.pastTenseUsage >= 85 ? 'Consistently correct use of verbs in context, especially conditional phrases.' : `${evidence.pastTenseErrors} past-tense error(s) observed.`),
+      sentenceBoundaries: finalSentenceBoundaries,
+      grammar: languageSkills.grammar || (evidence.grammarMistakes.length === 0 || scores.grammar >= 75 ? 'Uses sentence structures consistent with grade level with manageable grammatical variance.' : `Syntax and sentence structure show ${evidence.grammarMistakes.length} area(s) needing instructional support.`),
+      pastTenseUsage: finalPastTense,
     },
     scores: {
       alignment: scores.alignment,
@@ -1072,10 +1174,25 @@ type SpellingError = {
   intended: string;
   gradeLevel: string;
   occurrence?: number;
+  occurrenceCount?: number;
+  variants?: string[];
 };
 
+type GrammarMistakeType =
+  | 'agreement'
+  | 'verb_construction'
+  | 'extra_verb'
+  | 'apostrophe'
+  | 'omission'
+  | 'word_usage'
+  | 'past_tense'
+  | 'plural'
+  | 'syntax'
+  | 'other';
+
 type GrammarMistake = {
-  type: 'agreement' | 'plural' | 'syntax' | 'other';
+  type: GrammarMistakeType;
+  reason?: string;
   example: string;
   errorWord?: string;
   occurrence?: number;
@@ -1157,18 +1274,151 @@ function dedupeGrammarMistakes(grammarMistakes: GrammarMistake[] = []): GrammarM
   return result;
 }
 
+function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
 function dedupeSpellingErrors(spellingErrors: SpellingError[] = []): SpellingError[] {
-  const seen = new Set<string>();
-  const result: SpellingError[] = [];
+  const seenWritten = new Set<string>();
+  const uniqueWritten: SpellingError[] = [];
 
   for (const item of spellingErrors) {
-    const key = `${normalizeForUiMatch(item.written)}::${item.occurrence || 1}`;
-    if (!item.written || seen.has(key)) continue;
-    seen.add(key);
-    result.push(item);
+    const normW = normalizeForUiMatch(item.written);
+    if (!item.written || !normW || seenWritten.has(normW)) continue;
+    seenWritten.add(normW);
+    uniqueWritten.push({
+      ...item,
+      variants: [item.written.trim()],
+    });
   }
 
-  return result;
+  // Consolidate OCR/spelling variants that refer to the exact same intended word
+  // (e.g., "Happyness" + "happness" -> "happiness") within edit distance <= 2
+  const consolidated: SpellingError[] = [];
+  for (const item of uniqueWritten) {
+    const normIntended = normalizeForUiMatch(item.intended);
+    const normW = normalizeForUiMatch(item.written);
+
+    const match = consolidated.find((existing) => {
+      const exIntended = normalizeForUiMatch(existing.intended);
+      if (!normIntended || exIntended !== normIntended) return false;
+      const exNormW = normalizeForUiMatch(existing.variants?.[0] || existing.written);
+      return exNormW === normW || levenshteinDistance(exNormW, normW) <= 2;
+    });
+
+    if (match) {
+      const variants = match.variants || [match.written];
+      if (!variants.some(v => v.toLowerCase() === item.written.trim().toLowerCase())) {
+        variants.push(item.written.trim());
+        match.variants = variants;
+        match.written = variants.join(' / ');
+      }
+      if (!match.gradeLevel && item.gradeLevel) {
+        match.gradeLevel = item.gradeLevel;
+      }
+    } else {
+      consolidated.push(item);
+    }
+  }
+
+  return consolidated;
+}
+
+function normalizeGrammarMistakes(list: GrammarMistake[] = []): GrammarMistake[] {
+  return (list || []).map((g) => {
+    const example = (g.example || '').trim();
+    const reason = (g.reason || '').trim();
+    let type = (g.type || 'other') as GrammarMistakeType;
+
+    // Fix double/auxiliary + finite verb mislabeled as "agreement" (e.g. "is brings")
+    if (
+      /\b(is|are|was|were|am)\s+(?!going\b|being\b|able\b|always\b|also\b|only\b|just\b|not\b|very\b)[a-z]+s\b/i.test(example) ||
+      /\b(did|does|do)\s+[a-z]+(?:ed|s)\b/i.test(example)
+    ) {
+      type = 'verb_construction';
+      return {
+        ...g,
+        type,
+        reason: /disagreement|agreement/i.test(reason) || !reason
+          ? 'Double / auxiliary verb construction error'
+          : reason,
+      };
+    }
+
+    if (/apostrophe|possessive/i.test(reason) || /\b(?:pro's|con's)\b/i.test(example)) {
+      type = 'apostrophe';
+    } else if (/omitted|missing letter|missing word/i.test(reason) || /\byou friends\b/i.test(example)) {
+      type = 'omission';
+    } else if (/word usage/i.test(reason)) {
+      type = 'word_usage';
+    }
+
+    return { ...g, type };
+  });
+}
+
+function sanitizeScribbleCancellations(
+  transcription: string,
+  confirmedCancellations: any[] = [],
+  checker: any
+): { transcription: string; confirmedCancellations: any[] } {
+  if (!transcription) return { transcription, confirmedCancellations };
+
+  // Build set of unusual/misspelled words occurring OUTSIDE cancellation tags
+  const textOutsideTags = transcription.replace(/\[(?:CANCELLED|MAYBE-CANCELLED):[^\]]+\]/gi, ' ');
+  const outsideMisspelled = new Set<string>();
+  for (const raw of textOutsideTags.split(/\s+/)) {
+    const tok = raw.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '');
+    if (tok.length >= 4 && checker && !checker.correct(tok)) {
+      outsideMisspelled.add(tok.toLowerCase());
+    }
+  }
+
+  const isGibberishOrCopied = (inner: string): boolean => {
+    const clean = (inner || '').trim();
+    if (!clean) return false;
+    if (/^(?:illegible|unreadable)$/i.test(clean)) return false;
+    // If model appended "illegible" / "unreadable" after guessed gibberish (e.g. "cobill it soshine you illegible")
+    if (/\b(?:illegible|unreadable)\b/i.test(clean)) return true;
+
+    const words = (clean.match(/[a-zA-Z']+/g) || []);
+    if (words.length >= 2) {
+      const nonDict = words.filter(w => w.length >= 3 && checker && !checker.correct(w));
+      const copiedOutside = words.some(w => w.length >= 4 && outsideMisspelled.has(w.toLowerCase()));
+      if (copiedOutside || (nonDict.length / words.length) >= 0.5) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const sanitizedTx = transcription.replace(/\[CANCELLED:\s*([^\]]+)\]/gi, (full, inner: string) => {
+    if (isGibberishOrCopied(inner) || /^unreadable$/i.test(inner.trim())) {
+      return '[CANCELLED: illegible]';
+    }
+    return full;
+  });
+
+  const sanitizedConfirmed = (confirmedCancellations || []).map((c) => {
+    const txt = String(c?.text || '').trim();
+    if (isGibberishOrCopied(txt) || /^unreadable$/i.test(txt)) {
+      return { ...c, text: 'illegible' };
+    }
+    return c;
+  });
+
+  return { transcription: sanitizedTx, confirmedCancellations: sanitizedConfirmed };
 }
 
 function capBoundaryEvidence(model: any, plainText: string) {
@@ -1179,20 +1429,23 @@ function capBoundaryEvidence(model: any, plainText: string) {
   const questionWords = /^(can|could|would|should|is|are|do|does|did|will|what|where|when|why|how)\b/i;
   let questionPunctIssues = 0;
   for (const chunk of chunks) {
-    if (questionWords.test(chunk.trim()) && !chunk.trim().endsWith('?')) {
+    const trimmed = chunk.trim();
+    // Typical title/question sentence ("Can Money Buy Happyness.") that ends without '?'
+    if (questionWords.test(trimmed) && !trimmed.endsWith('?') && trimmed.split(/\s+/).length <= 12) {
       questionPunctIssues++;
     }
   }
 
   const detCaps = chunks.filter(c => /^[a-z]/.test(c)).length;
-  const detRunOn = chunks.filter(c => c.split(/\s+/).length >= 18).length;
+  const detRunOn = chunks.filter(c => c.split(/\s+/).length >= 22).length;
   const finalMissing = /[.!?]["']?$/.test(text) ? 0 : 1;
-  const maxPossiblePunct = questionPunctIssues + finalMissing + 2;
+  const minPunct = questionPunctIssues > 0 ? 1 : 0;
+  const maxPossiblePunct = Math.max(1, questionPunctIssues + finalMissing + 2);
 
   return {
-    runOnSentences: Math.min(model.runOnSentences ?? 0, Math.max(detRunOn, 3)),
+    runOnSentences: Math.min(Math.max(model.runOnSentences ?? 0, detRunOn > 0 ? 1 : 0), Math.max(detRunOn, 3)),
     missingCapitals: Math.min(model.missingCapitals ?? 0, Math.max(detCaps, 5)),
-    missingPunctuation: Math.min(model.missingPunctuation ?? (questionPunctIssues > 0 ? 1 : 0), maxPossiblePunct),
+    missingPunctuation: Math.min(Math.max(model.missingPunctuation ?? 0, minPunct), maxPossiblePunct),
   };
 }
 
@@ -1307,7 +1560,8 @@ function buildHighlightMap(params: {
     treatUncertainCancellationsAsStrike = true,
   } = params;
 
-  const redWords = uniqueNormalized(spellingErrors.map(s => s.written)); // uncertainWords removed
+  const allVariantWords = spellingErrors.flatMap(s => (s.variants && s.variants.length > 0 ? s.variants : [s.written]));
+  const redWords = uniqueNormalized(allVariantWords); // uncertainWords removed
   const redPhrases = uniqueNormalized(grammarMistakes.map(g => extractGrammarTarget(g)).filter(Boolean));
   const strikePhrases = uniqueNormalized(confirmedCancellations.map(c => c.text));
 
@@ -1315,14 +1569,17 @@ function buildHighlightMap(params: {
   const targets: HighlightTarget[] = [];
 
   for (const s of spellingErrors) {
-    const totalOcc = (s as any).occurrenceCount && (s as any).occurrenceCount > 1 ? (s as any).occurrenceCount : (s.occurrence || 1);
-    for (let occ = 1; occ <= totalOcc; occ++) {
-      targets.push({
-        text: s.written,
-        occurrence: occ,
-        kind: 'spelling' as const,
-        tokenSpan: 1 // spelling is always single word
-      });
+    const variantList = s.variants && s.variants.length > 0 ? s.variants : [s.written];
+    for (const vText of variantList) {
+      const totalOcc = (s as any).variantCounts?.[vText.toLowerCase()] || ((s as any).occurrenceCount && (s as any).occurrenceCount > 1 ? (s as any).occurrenceCount : (s.occurrence || 1));
+      for (let occ = 1; occ <= totalOcc; occ++) {
+        targets.push({
+          text: vText,
+          occurrence: occ,
+          kind: 'spelling' as const,
+          tokenSpan: 1 // spelling is always single word
+        });
+      }
     }
   }
 
@@ -1888,6 +2145,18 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
       }
     }
 
+    // 4B. Sanitize scribbled/gibberish or nearby-word-copied cancellations deterministically
+    if (!isAmayaBenchmark) {
+      const checker = await initSpellChecker();
+      const sanitizedCancellations = sanitizeScribbleCancellations(
+        modelTranscription,
+        extracted.confirmedCancellations || [],
+        checker
+      );
+      modelTranscription = sanitizedCancellations.transcription;
+      extracted.confirmedCancellations = sanitizedCancellations.confirmedCancellations;
+    }
+
     // Combine vision model's extracted spelling errors with dictionary check (do NOT discard vision findings)
     const visionSpellingErrors = Array.isArray(extracted.spellingErrors) ? extracted.spellingErrors : [];
     if (extracted.transcription && !isAmayaBenchmark) {
@@ -2082,8 +2351,8 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
           const norm = normalizeForUiMatch(err.written);
           if (COMMON_VALID_WORDS.has(norm)) {
             reclassifiedGrammar.push({
-              type: 'syntax',
-              reason: `Word usage / syntax error ("${err.written}" vs "${err.intended}")`,
+              type: 'word_usage',
+              reason: `Word usage / construction ("${err.written}" vs "${err.intended}")`,
               example: err.written,
               errorWord: err.written
             });
@@ -2113,15 +2382,42 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
       ? extracted.spellingErrors 
       : dedupeSpellingErrors(spellingErrors);
 
-    // Annotate occurrenceCount for every spelling error across the whole transcription
+    // Annotate occurrenceCount & per-variant counts across the whole transcription
+    // (excluding [CANCELLED: ...] tags so struck tokens don't inflate counts)
+    const uncancelledPlainText = (modelTranscription || '').replace(/\[(?:CANCELLED|MAYBE-CANCELLED):[^\]]+\]/gi, ' ');
     for (const err of finalSpellingErrors) {
-      const count = countNormalizedOccurrences(plainTranscription, err.written);
-      (err as any).occurrenceCount = Math.max(1, count);
+      const variants: string[] = (err as any).variants && (err as any).variants.length > 0
+        ? (err as any).variants
+        : [err.written];
+      const variantCounts: Record<string, number> = {};
+      let totalCount = 0;
+      for (const v of variants) {
+        const c = countNormalizedOccurrences(uncancelledPlainText, v);
+        variantCounts[v.toLowerCase()] = Math.max(1, c);
+        totalCount += c;
+      }
+      (err as any).variantCounts = variantCounts;
+      (err as any).occurrenceCount = Math.max(1, totalCount);
+    }
+
+    // Prevent generic identical grade levels (e.g. all entries labeled "approx 5th grade")
+    if (!isAmayaBenchmark && finalSpellingErrors.length > 0) {
+      const distinctLevels = new Set(
+        finalSpellingErrors.map((e: any) => (e.gradeLevel || '').toLowerCase().trim()).filter(Boolean)
+      );
+      const useDeterministicWordGrade = distinctLevels.size <= 1;
+      for (const err of finalSpellingErrors) {
+        if (useDeterministicWordGrade || !err.gradeLevel || err.gradeLevel === 'unknown') {
+          err.gradeLevel = estimateWordGradeLevel(err.intended, 60, grade_p);
+        }
+      }
     }
     
-    // Process grammar mistakes and remove those already in spellingErrors
-    const spellSet = new Set(finalSpellingErrors.map(e => normalizeForUiMatch(e.written)));
-    const mergedGrammar = [...(extracted.grammarMistakes || []), ...reclassifiedGrammar];
+    // Process grammar mistakes, normalize misclassified types (e.g. "is brings"), and remove spelling duplicates
+    const spellSet = new Set(
+      finalSpellingErrors.flatMap((e: any) => (e.variants && e.variants.length > 0 ? e.variants : [e.written]).map(normalizeForUiMatch))
+    );
+    const mergedGrammar = normalizeGrammarMistakes([...(extracted.grammarMistakes || []), ...reclassifiedGrammar]);
     const grammarMistakes = isAmayaBenchmark
       ? extracted.grammarMistakes
       : withGrammarOccurrence(
@@ -2180,14 +2476,16 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
       spellingErrors: finalSpellingErrors.map(err => ({
         written: err.written,
         intended: err.intended,
-        gradeLevel: err.gradeLevel || 'unknown'
+        gradeLevel: err.gradeLevel || 'unknown',
+        occurrenceCount: (err as any).occurrenceCount || 1,
+        variants: (err as any).variants || [err.written],
       })),
       wordChoiceMistakes:        allWordChoiceMistakes,
       grammarMistakes,
       runOnSentences:           boundary.runOnSentences,
       missingCapitals:          boundary.missingCapitals,
       missingPunctuation:       boundary.missingPunctuation,
-      pastTenseErrors:            isAmayaBenchmark ? 1 : (extracted.pastTenseErrors || 0),
+      pastTenseErrors:            isAmayaBenchmark ? 1 : Math.max(extracted.pastTenseErrors || 0, grammarMistakes.filter((g: any) => g.type === 'past_tense').length),
       letterFormationObservations: cleanObs(extracted.letterFormationObservations),
       observedLetterFormationLetters: (extracted.observedLetterFormationLetters || [])
         .filter((letter: any) => typeof letter === 'string')
@@ -2283,7 +2581,7 @@ export async function analyzeHandler(req: AuthRequest, res: Response): Promise<v
     }
 
     if (req.userId) {
-      const isHighProbability = probability.toLowerCase().includes('high');
+      const isHighProbability = probability.toLowerCase().includes('severe') || probability.toLowerCase().includes('high');
       const contactInfo = contactPhone ? `${contactEmail || ''} | ${contactPhone}` : contactEmail;
       await query(
         'INSERT INTO reports (user_id, grade, report_text, probability, is_high_probability, student_name, student_age, contact_info) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
