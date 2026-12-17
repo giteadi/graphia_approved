@@ -26,6 +26,7 @@ function Navbar({
       user.email.toLowerCase() === 'admin@graphiacheck.in' ||
       user.email.toLowerCase() === 'adityasharma10102000@gmail.com' ||
       user.email.toLowerCase() === 'aditya@graphiacheck.in' ||
+      user.email.toLowerCase() === 'aditya@gmail.com' ||
       user.email.toLowerCase() === 'test@graphiacheck.in' ||
       user.email.toLowerCase().endsWith('@graphiacheck.in')
     )

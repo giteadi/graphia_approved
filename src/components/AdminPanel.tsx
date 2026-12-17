@@ -41,6 +41,7 @@ export default function AdminPanel() {
     'admin@graphiacheck.in',
     'adityasharma10102000@gmail.com',
     'aditya@graphiacheck.in',
+    'aditya@gmail.com',
     'test@graphiacheck.in'
   ];
   const isAdminEmail = Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase().trim()));

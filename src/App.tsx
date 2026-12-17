@@ -305,6 +305,7 @@ export default function App({ user, onLogout, reportTabMode = false }: AppProps)
     'admin@graphiacheck.in',
     'adityasharma10102000@gmail.com',
     'aditya@graphiacheck.in',
+    'aditya@gmail.com',
     'test@graphiacheck.in'
   ];
   const isAdmin = Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase().trim()));
