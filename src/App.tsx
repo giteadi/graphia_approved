@@ -1148,15 +1148,18 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
           try {
             console.log('[processFiles] rendering PDF pages...');
             const pdfjsLib = await import('pdfjs-dist');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+            const assetOrigin = window.location.origin;
+            pdfjsLib.GlobalWorkerOptions.workerSrc = `${assetOrigin}/pdf.worker.min.mjs`;
 
             const arrayBuffer = await file.arrayBuffer();
             const data = new Uint8Array(arrayBuffer);
             const loadingTask = pdfjsLib.getDocument({
               data,
-              cMapUrl: '/cmaps/',
+              cMapUrl: `${assetOrigin}/cmaps/`,
               cMapPacked: true,
-              standardFontDataUrl: '/standard_fonts/',
+              standardFontDataUrl: `${assetOrigin}/standard_fonts/`,
+              wasmUrl: `${assetOrigin}/wasm/`,
+              iccUrl: `${assetOrigin}/iccs/`,
             });
             const pdf = await loadingTask.promise;
             const numPagesToProcess = Math.min(pdf.numPages, 4);
@@ -1164,13 +1167,19 @@ A formal Psycho-Educational Assessment is highly recommended to confirm the diag
 
             for (let p = 1; p <= numPagesToProcess; p++) {
               const page = await pdf.getPage(p);
-              const viewport = page.getViewport({ scale: 2.0 });
+              const baseViewport = page.getViewport({ scale: 1.0 });
+              const maxSide = Math.max(baseViewport.width, baseViewport.height, 1);
+              // Keep high clarity (~2.0x on standard 72 DPI pages) while avoiding browser canvas pixel limits on large scans
+              const safeScale = Math.min(2.0, 2400 / maxSide);
+              const viewport = page.getViewport({ scale: safeScale });
               const canvas = document.createElement('canvas');
-              canvas.width = Math.floor(viewport.width);
-              canvas.height = Math.floor(viewport.height);
+              canvas.width = Math.max(1, Math.floor(viewport.width));
+              canvas.height = Math.max(1, Math.floor(viewport.height));
               const ctx = canvas.getContext('2d', { alpha: false });
               if (!ctx) continue;
-              await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              await page.render({ canvas, canvasContext: ctx, viewport, background: '#ffffff' }).promise;
               renderedPages.push(canvas.toDataURL('image/jpeg', 0.92));
             }
 
